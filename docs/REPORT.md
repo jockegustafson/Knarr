@@ -1,6 +1,7 @@
 # Knarr: where creak occurs, and what the lungs have to do with it
 
-Technical report, KTH Speech, Music and Hearing, 2026-11-22, section 7 added 2026-11-26, 7.1–7.3 the same day (Knarr 1.4.1). Joakim Gustafson.
+Technical report, KTH Speech, Music and Hearing, 2026-11-22, section 7 added 2026-11-26, 7.1–7.3 the same day (Knarr 1.4.1); 7.4 and
+sections 8–10 added 2026-11-29 (`knarr --relative`). Joakim Gustafson.
 
 ## Abstract
 
@@ -280,7 +281,345 @@ sets are unchanged within noise, with the best means of all versions. But x, whi
 the gain over the earlier versions is not yet clear. Knarr n is not released; the plan is to train once more on rounds 6 and 7 together,
 round 7 labelled with the rule of section 7.1 and the *low, not creak* class kept apart, and to report it against the same tables.
 
-## 8. Reproduction
+### 7.4 Round 7 labelled, and Knarr o
+
+Round 7 was labelled with the rule of section 7.1 (2026-11-26), and ten words of a further American English talker (talker A of section
+8, a mediator in the lab's task-dialogue recordings; Lameris, Székely & Gustafson, LREC-COLING 2024) were added to the same page and
+labelled on 2026-11-28: 173 labels, 67 modal, 38 low not creak, 34 room echo, 30 creak, 4 no speech. All 34 echo labels are MSP-Podcast
+words, and MSP-Podcast is therefore left out of training altogether (its round-7 words are kept for evaluation only, as false alarms on
+reverberant speech). On the 116 ESD / MSP-Podcast / MAGES words labelled creak, modal or low (hidden repeats left out; 27 creak, 32 low),
+the labels now follow the classic cues, unlike round 6: AUC for creak against the rest, cycles below 0.55 × the speaker's median 0.80,
+separated pulses 0.77, F0 10th percentile 0.76 (lower = creak), period jumps 0.75, word median F0 only 0.65; Knarr v2 0.88, F4N2 0.86;
+Knarr v2 creak against *low, not creak* 0.82.
+
+**Knarr o** = Knarr n + the 41 round-7 rows (ESD, MAGES and talker A; hidden repeats left out; *low* trained as modal, the flag kept),
+weighted as rounds 4 and 6 (twice as likely as the other human rows); English speaker folds as for n, with the round-7 rows of the fold left
+out too. o changes nothing measurable (table in 8.3): 41 words are too few.
+
+## 8. Speaker habit and state: Round 8
+
+A binary "creaky or not" label cannot tell a speaker who creaks on most words from a speaker who creaks to signal something. This section
+measures the problem, collects labels that are relative to the speaker, and tests two ways of using them (2026-11-28).
+
+### 8.1 Measurements before labelling
+
+**Speaker-relative creak at turn ends.** Knarr v2 on every word of the podcasts, the SR programmes and interviews and one two-party
+podcast (2,244 speakers; 1.26 M pauses ≥ 0.25 s, 16 % of them a change of speaker). A speaker's baseline is the mean Knarr score over their
+phrase-interior content words. AUC of the last word's score for a speaker change against a hold:
+
+| | AUC change vs hold |
+| --- | ---: |
+| pooled, raw Knarr | 0.568 |
+| pooled, Knarr − speaker baseline | 0.581 |
+| pooled, z-score within speaker | 0.583 |
+| within speaker, low-baseline third (interior creak ≤ 0.13) | 0.637 (78 % of speakers > 0.55) |
+| within speaker, middle third | 0.596 |
+| within speaker, high-baseline third (≥ 0.27) | 0.558 (53 % > 0.55) |
+| within speaker, interior creak > 0.45 (216 speakers) | 0.534 |
+
+For habitual creakers the *amount* of creak at a turn end carries almost no information, partly because Knarr saturates near 1 for them.
+
+**Mechanism heads.** Knarr inherits F4N2's EGG-pretrained mechanism heads (irregularity, inter-pulse dispersion, period-2/3 alternation,
+long periods, voicing support, log F0, contact). For 50 high-baseline speakers (interior Knarr ≥ 0.40) and 48 low-baseline speakers (≤ 0.10),
+each with ≥ 15 changes and ≥ 15 holds (their richest recording; up to 40 change words, 40 hold words and 60 interior words; each head
+averaged over the word's frames and three seeds), within-speaker AUC for change against hold, median over speakers:
+
+| head | high baseline (share of speakers > 0.55) | low baseline |
+| --- | ---: | ---: |
+| creak percept (Knarr's score) | 0.551 (50 %) | 0.666 (79 %) |
+| irregularity | 0.701 (94 %) | 0.693 (96 %) |
+| inter-pulse dispersion | 0.685 (94 %) | 0.716 (94 %) |
+| period-2/3 alternation | 0.636 (68 %) | 0.676 (92 %) |
+| long period | 0.614 (72 %) | 0.695 (92 %) |
+| voicing support, lower | 0.659 | 0.639 |
+| log F0, lower | 0.585 | 0.670 |
+| contact quotient | 0.566 | 0.498 |
+
+The percept stops working for habitual creakers, but the mechanism heads do not: before a change of speaker their final words become more
+irregular and less voiced, as strongly as in low-baseline speakers. So they mark turn ends by creak type and voicing rather than amount.
+Caveats: the heads are uncalibrated EGG-trained logits; final words before a change are also quieter and longer, which this test does not
+control; one recording per speaker.
+
+**One talker, different activities.** Talker A (American English, median F0 101 Hz; 4,303 utterances) by session phase, phases read off
+his transcripts by two local LLMs (gemma4:26b and qwen3.6:27b; they agree on 87.4 % of utterances; *self-directed* only where both agree),
+Knarr n ≥ 0.5 per word:
+
+| phase | utterances | creaky words | interior | utterance-final | F0 re his median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| monologue (welcome, instructions) | 455 | 21.9 % | 22.0 % | 66.8 % | 1.02 |
+| small talk | 807 | 28.4 % | 26.7 % | 64.8 % | 1.00 |
+| guidance | 2,904 | 36.9 % | 35.9 % | 74.5 % | 0.99 |
+| self-directed (fixing the interface) | 59 | 58.4 % | 56.7 % | 81.4 % | 0.88 |
+
+Phrase-interior creak rises from 22 % to 57 % with the activity, with a 12 % drop in pitch: a state effect inside one voice.
+
+### 8.2 Round 8: labels relative to the speaker
+
+**Scheme.** Per speaker, a profile first (habitual creak 0–3, from a page of the speaker's typical utterances with their bands of each
+measure: 10th percentile, median and 90th percentile over 120 other utterances of the speaker, interior and final separately). Then per
+word inside whole breath groups: −1 less, 0 as usual, +1 more, +2 much more creaky than *this speaker usually is* (keys, or Shift + key
+for the whole utterance). The page shows the waveform, spectrogram and the mechanism-head lanes with the speaker's bands. The annotator
+cannot reliably hear creak subtypes, so no type question is asked; type comes only from the heads.
+
+**Groups** (2026-11-28; 11 speakers, 269 items; without hidden repeats and 2 bad items 239 utterances, 2,939 labelled words: 0 2,230,
++1 499, +2 93, −1 117):
+A, talker A, utterances stratified by session phase (67 utterances); B, four habitual Swedish creakers from broadcast and recorded speech
+(68); C, two Swedish speakers each heard in a read radio monologue and in a radio interview (66); D, a speaker from a read radio monologue, a
+podcast host and two Spontal speakers, with mid and low baselines (68). Profiles as rated: A 3; B 3, 3, 2, 2; C 1, 2; D 0, 2, 0, 1. Repeat agreement (exact):
+A 0.67 (within ±1 0.98), B 0.82, C 0.91, D 0.87 (within ±1 1.00 in B and D).
+
+**Results.**
+- Talker A: mean relative label by phase monologue 0.06, small talk 0.30, guidance 0.34, self-directed 0.91 (68 % of words "more"). The
+  listener did not see the phases. "More than usual" matches Knarr (word AUC 0.79), long periods (0.77) and period alternation (0.75), less
+  so lower HNR (0.67) and voicing (0.64), and not irregularity (0.58).
+- D: for the two low-habit speakers "more" is almost only phrase-final (53 % and 40 % of final words, 8 % and 7 % of interior words):
+  positional creak on a modal habit. The podcast host's "more" is spread through the phrase. Pooled AUC for "more": Knarr 0.79, long period
+  0.69, alternation 0.67, irregularity 0.60. Knarr fails on one low male Spontal voice (AUC 0.54, F0 106 Hz).
+- B (habitual): Knarr 0.70, long period 0.69, alternation 0.66, irregularity 0.64; per speaker irregularity 0.66–0.70 for three of the four,
+  in line with section 8.1. The fourth, an actor reading, is the exception: his "more" is slower periods (0.73), not irregularity (0.46), and
+  he is the only speaker with "less than usual" words (13 %).
+- C: one speaker is below his habit in the read monologue (mean −0.28) and above it in the interview (+0.26, 25 % "more"): state; the other
+  is the same in both (+0.07, +0.06): trait. Knarr's word shares agree (4 % vs 26 %; 67 % in both). Pooled AUC for "more": alternation 0.79,
+  long period 0.78, dispersion 0.75, Knarr 0.73, irregularity 0.72, lower CPP 0.72.
+
+### 8.3 Knarr p: ranking on the relative labels
+
+The relative labels never enter the creak/modal BCE. **Knarr p** = Knarr o + a ranking batch of 16 pairs per step: a speaker, one of their
+words marked ≠ 0 and a word of the same speaker at another level; loss 0.5 × softplus(−(s_hi − s_lo)), where s is the mean of the word's
+top-3 frame creak *logits* (the frames of the detector's own pooled score, before the sigmoid, which saturates for habitual creakers; the
+mean frame probability was tried first and ranked worse at the start, 0.754 against 0.803). Clips are cut from the page's own PCM, so the
+model hears what the annotator heard. The step is still chosen on the Swedish development rows. For a speaker-held-out evaluation p is also
+trained four times without one person fold (0: A; 1–3: three or four of the Swedish speakers each), each fold run dropping every other row
+of those persons. Measure: within-speaker AUC of "more" (+1, +2) against "as usual" (0), mean over the 11 persons; "less" (0 against −1)
+for the 4 persons with ≥ 5 "less" words; person bootstrap for differences. Gates declared before the runs: p better than o on Round 8 for
+all three seeds, and the Swedish test AUC and English CV AUC not lower by more than 0.01.
+
+| model | more | less | rho | A | B | C | D |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| F4N2 | 0.779 | 0.652 | 0.355 | 0.721 | 0.742 | 0.786 | 0.827 |
+| Knarr v2 | 0.792 | 0.691 | 0.378 | 0.764 | 0.757 | 0.808 | 0.827 |
+| Knarr n | 0.807 | 0.665 | 0.393 | 0.784 | 0.769 | 0.823 | 0.842 |
+| Knarr o | 0.805 | 0.662 | 0.393 | 0.783 | 0.768 | 0.819 | 0.842 |
+| Knarr p (speaker CV) | 0.810 | 0.674 | 0.400 | 0.782 | 0.774 | 0.830 | 0.842 |
+
+p − o: more +0.005 (−0.002 to +0.010), less +0.012 (−0.004 to +0.024). Per seed, "more": o 0.802 / 0.790 / 0.801, p 0.801 / 0.792 / 0.805,
+so the all-seeds gate fails by 0.001. Elsewhere:
+
+| set | n | o | p |
+| --- | ---: | ---: | ---: |
+| Swedish test AUC | 0.895 | 0.891 | 0.899 |
+| Swedish test, pool-weighted | 0.856 | 0.835 | 0.835 |
+| English round 6, speaker CV | 0.713 | 0.719 | 0.730 |
+| Swedish rounds, development persons | 0.870 | 0.872 | 0.863 |
+| mean, held-out human / EGG sets | 0.755 / 0.894 | 0.755 / 0.896 | 0.759 / 0.895 |
+
+p is marginally better almost everywhere, every gain inside its interval. A speaker-blind detector learns little of "more than this
+speaker usually is" from 11 speakers whose cues differ. Knarr n stays the default; o and p are not released.
+
+### 8.4 A speaker-aware model on top of Knarr
+
+Knarr not retrained: small models on per-word measures, leave one person out (11 folds, persons weighted equally). Measures: Knarr n's
+top-3 logit, top-3 and amount; the page's lanes averaged over the word (20 ms: creak percept, irregularity, dispersion, alternation, long
+period, voicing; 10 ms: CPP, HNR, H1–H2, intensity); F0 median and 10th percentile in semitones re the speaker; voiced share; position
+(relative position, final, first, words to the end, utterance length, duration and duration re the utterance median, pauses);
+speaker-relative z of every lane against the speaker's band (final band for the last word, interior band otherwise; (x − median) / ((p90 −
+p10) / 2.56)); trait (the speaker's interior band medians, F0 median, Knarr's interior and final creak shares, all from audio). Models fixed
+before the run: M0 Knarr n alone; M1 Knarr's z against the band; M2 speaker-blind logistic regression (raw + position); M3
+speaker-relative (z + position + Knarr); M4 = M3 + trait + Knarr interior share × every z (primary); M5 gradient boosting on everything.
+Pre-declared test: M4 beats M0 on "more" with the person-bootstrap interval above 0, and beats M2.
+
+| model | more, per person | less | rho | more, pooled over persons* |
+| --- | ---: | ---: | ---: | ---: |
+| M0 Knarr n | 0.807 | 0.665 | 0.393 | 0.758 |
+| M1 Knarr z vs band | 0.731 | 0.682 | 0.328 | 0.740 |
+| M2 speaker-blind LR | 0.797 | 0.710 | 0.373 | 0.754 |
+| M3 speaker-relative LR | 0.796 | 0.689 | 0.375 | 0.781 |
+| M4 speaker-aware LR | 0.793 | 0.691 | 0.368 | 0.788 |
+| M5 boosting | 0.798 | 0.625 | 0.384 | 0.786 |
+
+\* one threshold across speakers; added after the first run, not pre-declared.
+
+The test fails: M4 − M0 on "more" −0.014 (−0.036 to +0.006). Within a speaker nothing beats Knarr's own score, and the user's "more" is
+not relative to a position-specific norm (M1 is worse). Pooled across speakers the speaker-relative models gain about +0.03 (M4 − M0
++0.030, −0.016 to +0.059), the direction one threshold across speakers needs, but not established with 11 speakers. Human ceiling from the
+293 repeated words: the annotator's second label against the first, per person 0.796 (Knarr n 0.841), pooled 0.833 (Knarr n 0.746). Within a
+speaker Knarr already ranks words about as consistently as a second listening; across speakers the labels carry a speaker-relative part
+Knarr lacks. The habit ratings follow Knarr's interior (Spearman 0.74) and final (0.77) creak shares and low F0 (−0.77), not irregularity
+(0.05).
+
+## 9. Where Knarr fails, and what the data can still give
+
+A diagnosis on 2026-11-29, nothing trained. The Swedish test set was used for error analysis and once per probe for orientation; nothing
+was chosen on it.
+
+### 9.1 The evaluation cannot see the real distribution
+
+The test set (2026-11-17: 276 words of held-out speakers of Spontal, the SR interviews, Spanarna and Nord-Parl 2) is stratified by five
+F4N2 score bins; its pool-weighted AUC weights each word by its stratum's share of the corpus. Bootstrap of the 274 labelled words (2,000 resamples):
+
+| model | AUC (95 % CI) | pool-weighted (95 % CI) |
+| --- | --- | --- |
+| Knarr v2 | 0.881 (0.839–0.919) | 0.881 (0.781–0.965) |
+| Knarr z | 0.895 (0.859–0.929) | 0.874 (0.767–0.966) |
+| Knarr n | 0.895 (0.857–0.930) | 0.856 (0.737–0.974) |
+| Knarr p | 0.899 (0.860–0.932) | 0.835 (0.702–0.968) |
+
+The effective sample size of the pool weighting is 41 of 274 words: the 19 Nord-Parl 2 words in F4N2's 0–0.1 bin carry 67 % of the pool,
+each weighing 12,716. Paired differences: n − z −0.016 (−0.082 to +0.031), p − n −0.019 (−0.075 to +0.016). So the "pool-weighted not lower"
+gates of sections 7.3 and 8.3 could not detect anything, and the apparent fall from z to p is two or three words. At the pool-weighted
+prevalence (19 % creak) Knarr n's precision and recall are 0.47 / 0.63 at 0.1, 0.60 / 0.53 at 0.5 and 0.78 / 0.29 at 0.9, estimates resting
+on those 41 effective words. By corpus: Nord-Parl 2 0.846, Spanarna 0.891, Spontal 0.899, SR interviews 0.924.
+
+### 9.2 Error classes
+
+Knarr n on the test set (TP creak ≥ 0.5, FN creak < 0.3, TN modal < 0.3, FP modal ≥ 0.5), medians:
+
+| | n | top-3 logit | irregularity | long period | F0 (st re unit) | level (dB re loudest word) | duration re unit | pause after | VAP p_yield |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TP | 95 | 5.78 | −0.89 | −2.66 | −1.97 | −8.5 | 1.70 | 0.35 | 0.29 |
+| FN | 11 | −2.35 | −0.83 | −4.80 | −1.34 | −5.8 | 1.00 | 0.35 | 0.16 |
+| TN | 117 | −5.69 | −1.93 | −5.89 | −0.04 | −5.8 | 1.33 | 0.06 | 0.08 |
+| FP | 36 | 3.77 | −0.97 | −3.55 | −1.79 | −8.2 | 2.05 | 0.29 | 0.28 |
+
+- False alarms: low, quiet, lengthened words, often before a pause, that the annotator heard as modal. Every mechanism head reads them like
+  true creak: this is the low-pitch boundary of section 7.1. The Swedish test set has no *low, not creak* label to absorb it.
+- Misses of two kinds: very quiet or aperiodic word ends (−11 to −18 dB re the loudest word, RMVPE finds no voicing), and short fillers and
+  feedback or function words (*eh*, *ja*, *mm*, *och*, *jag*). The two heaviest misses are parliament-final words in the 0–0.1 bin.
+- Not a timing problem: in Swedish round 4, 31 % of the marked creak stretches end > 30 ms after the aligned word end (14 % > 100 ms), but
+  scoring with the word mask extended by 50 / 100 / 150 ms changes the test AUC from 0.895 to 0.890 / 0.887 / 0.887 and Round 8 from 0.807
+  to 0.804 / 0.798 / 0.795, and the two heavy misses do not move.
+
+### 9.3 What is not the bottleneck
+
+**Backbone layers.** A linear probe per WavLM-large layer (the word's mean and max over its 20 ms frames, standardised; logistic
+regression, L2, C = 0.01; GroupKFold 5 by person over all absolute-labelled non-test words: 655 Swedish, 425 English, 96 Danish):
+
+| layer | Swedish CV | English CV | Danish CV | Round 8 "more" | test |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| L0 | 0.766 | 0.723 | 0.723 | 0.715 | 0.813 |
+| L2 | 0.810 | 0.759 | 0.772 | 0.740 | 0.890 |
+| L3 | 0.813 | 0.759 | 0.746 | 0.762 | 0.888 |
+| L4 | 0.799 | 0.769 | 0.736 | 0.757 | 0.871 |
+| L8 | 0.743 | 0.722 | 0.745 | 0.712 | 0.837 |
+| L12 | 0.680 | 0.656 | 0.688 | 0.670 | 0.774 |
+| L24 | 0.643 | 0.616 | 0.634 | 0.619 | 0.707 |
+| L0+L3 (Knarr's input) | 0.821 | 0.772 | 0.743 | 0.765 | 0.881 |
+| Knarr n (network) | | | | 0.807 | 0.895 |
+
+Creak information peaks in layers 2–4 and falls with depth; F4N2's L0+L3 is the best input, and a linear readout comes within 0.014 of
+Knarr on the test set. A deeper backbone or a larger network has little to gain; the labels are the limit.
+
+**Speaker habit and absolute labels.** Subtracting the speaker's habit (logit n − β · logit of the speaker's Knarr v2 creak share over all
+their words) gives test AUC / pool-weighted 0.894 / 0.860 at β = 0.25, 0.891 / 0.857 at 0.5, 0.879 / 0.842 at 1. Absolute labels answer
+"is there creak", so speaker normalisation belongs only on a relative output (section 10.4).
+
+### 9.4 Value of more data
+
+The same probe, Swedish CV by person: keeping 25 / 50 / 75 / 100 % of the training speakers (5 draws) gives 0.727 / 0.778 / 0.800 / 0.813;
+adding English gives 0.815, Danish 0.808; 8,000 pseudo-labelled words where F4N2 and Knarr agree, at weight 0.3, 0.812. Swedish human
+labels are the most valuable data per word, with diminishing returns; labels aimed at the error classes should do better than random ones.
+
+### 9.5 Co-learning with turn-taking and certainty models: stacking
+
+The lab has two other per-word models for the same speech: a voice activity projection model (Mimi-VAP fine-tuned on 3,445 h of dialogue
+turns; own-voice p_hold, p_yield, p_bc at each word end, and a cue classifier on the annotator's clip-end labels) and a word-certainty
+tagger (lexical, position, prosody and VAP features). Feeding one model's outputs into another, by speaker- or clip-grouped
+cross-validation:
+
+| combination | without | with |
+| --- | ---: | ---: |
+| Knarr → certainty tagger, uncertain vs rest (3,251 words) | 0.786 | 0.784 |
+| Knarr → VAP, yield vs hold at the annotator's clip ends (170) | 0.931 | 0.933 |
+| VAP + certainty → creak, Round 8 within person (10 Swedish persons; with prosody and position) | 0.809 | 0.799 |
+| VAP + certainty → creak, absolute labels (929 words; out-of-fold probe score) | 0.852 | 0.847 |
+| VAP + certainty → creak, test set (speaker CV) | 0.895 | 0.891 |
+
+Adding prosody and position as well gives 0.843 on the absolute labels and 0.878 on the test set. Creak and yielding are linked (the last
+word creaks at 61 % of yield ends, 31 % of hold ends, 53 % of backchannel-inviting ends), but VAP
+has already learned that; creak goes with certain, final words rather than with uncertainty. Exchanging current outputs adds nothing.
+Co-learning has to bring in new information: controlled acoustic variation, new human judgements, or outcomes in synthesis (section 10).
+
+## 10. Next steps started (2026-11-29)
+
+### 10.1 A real-distribution evaluation sample
+
+500 words drawn at random, not by any detector, so that AUC, precision and recall estimate the corpora themselves; from now on this
+sample, not the balanced test set, decides between models. Pool: every word ≥ 0.08 s of the screened Swedish rows (an audio language check
+removes rows with English speech) of speakers held out from creak training (crc32(speaker) % 10 = 0; Spontal by person, without the
+reserved test channels), none of whom occurs in any Knarr training row, no test-set word. Groups (seed 29; ≤ 1 word per utterance, ≤ 4 per
+speaker, 8 in the two corpora with only about 11 held-out speakers): Spontal 85, SR interviews 84, Spanarna 43, Nord-Parl 2 80, the other
+radio and podcast corpora pooled 124 (from 18 corpora), plus 104 Nord-Parl 2 words in F4N2's 0–0.1 bin and 20 hidden repeats. The pool
+sizes per group are kept, so results weight back to the corpora: a word weighs its stratum's pool over the stratum's labelled words, with
+Nord-Parl 2 split into its 0–0.1 bin and the rest. Figures: the mean of the five groups' weighted AUCs, the pooled weighted AUC, per
+group, the share of *low, not creak* words scored ≥ 0.5, weighted precision and recall, and paired bootstrap differences within strata.
+Labels as Round 7 (creak / modal / low, not creak / unsure / no speech / echo, creaky stretches optional).
+
+### 10.2 Counterfactual creak
+
+To test the false-alarm class directly, and to locate the annotator's own boundary, modal words are re-synthesised with creak added in
+controlled ways. Tool: the creak tuner of the lab's formant_tracker project (HiFi-Glot F3C generator, 24 kHz, 10 ms conditioning frames):
+the tract filter is analysed once from the unedited conditioning and shared by every version, and only the excitation is regenerated from
+the edited conditioning, so all versions share the vocoder and its artefacts. Edits on the target word's frames only (40 ms ramps, F0 clamp
+52 Hz): F0 × 0.85, × 0.70, × 0.55 (regular); period irregularity sd 0.20 (white) at the original F0; × 0.70 + sd 0.15 + 6 dB energy dip;
+*fry*, every second glottal pulse of the excitation removed (60 dB, REAPER epochs on the excitation, 1 ms fades); and the tuner's
+phrase-final glottalisation preset (× 0.8, sd 0.15, 20 ms ramps, 6 dB dip). Words: 20 that the annotator labelled modal and F4N2 scored
+< 0.1, word F0 ≥ 118 Hz (so that × 0.55 stays above the generator's ~65 Hz floor), one per speaker, ten phrase-final and ten medial, from
+Spontal and the SR interviews; clip = up to 2 s before the word end to 0.35 s after. A first pass that took any modal-labelled word drew
+half its words from round 1's high-F4N2 stratum, the false-alarm class itself, where Knarr already scored 0.8–0.98 before any edit; it is
+kept as a record only.
+
+| version | achieved F0 ratio (median) | Knarr n median | Knarr n ≥ 0.5 |
+| --- | ---: | ---: | ---: |
+| original recording | 1.00 | 0.02 | 10 % |
+| vocoder copy | 1.00 | 0.02 | 10 % |
+| F0 × 0.85 | 0.87 | 0.06 | 15 % |
+| F0 × 0.70 | 0.74 | 0.13 | 20 % |
+| F0 × 0.55 | 0.80 (octave flips on some voices) | 0.66 | 75 % |
+| irregular periods, sd 0.20 | 1.01 | 0.32 | 40 % |
+| × 0.70 + sd 0.15 + dip | 0.74 | 0.50 | 50 % |
+| fry (every 2nd pulse removed) | 0.52 | 0.95 | 70 % |
+| phrase-final glottalisation | 0.81 | 0.39 | 45 % |
+
+The vocoder copy does not create creak for Knarr. Knarr fires mainly when pitch falls to about 0.55 × the original, which the labelling
+rule of section 7.1 also counts as creak; at × 0.70, regular, it fires on one word in five. The irregularity edit is weak (consecutive
+periods differing by > 20 % rise from 4 % to 13 % of cycles, far below natural creak), and below ~65 Hz the generator renders an octave
+up. The 180 versions (plus 10 hidden repeats) are on a blind listening page with the Round 7 labels and a *sounds synthetic* flag; the
+labels will give the annotator's boundary per word and test whether Knarr's false alarms sit where the annotator hears low pitch but no
+creak. If the edits pass as natural, matched pairs (same word, only phonation differs) become contrastive training material.
+
+### 10.3 Round 9: one labelling pass for three models
+
+300 words (+ 10 hidden repeats) of training-side speakers, chosen where Knarr is known to fail or the three models disagree, about a
+third from Nord-Parl 2. Candidates from Knarr v2, F4N2 and the per-word VAP and certainty labels, three times oversampled (seed 9; ≤ 1 per
+utterance and 3 per person per stratum), re-scored with Knarr n and REAPER cues against the speaker's median F0, then: *low_hi* 60 (Knarr
+n ≥ 0.6, F0 10th percentile ≤ 0.85 × speaker, ≥ 5 voiced F4N2 frames, ≥ 0.15 s: the false-alarm class), *quiet_end* 50 (phrase-final,
+Knarr n ≤ 0.3, ≤ 3 voiced F4N2 frames, VAP p_yield ≥ 0.3 or cue P(yield) ≥ 0.5: quiet aperiodic ends), *filler* 40 (half Knarr ≥ 0.5;
+uncertain and certain contexts), *yield_nocreak* 40 (final, P(yield) ≥ 0.6, Knarr n < 0.15, speakers whose final words creak ≥ 50 % of the
+time), *hold_creak* 40 (medial, p_hold ≥ 0.8, Knarr n ≥ 0.7, speakers with < 15 % creak), *unsure* 70 (Knarr n 0.3–0.7). Each word gets its
+creak label (as Round 7) and, optionally, the end cue (hold, yield, invite a backchannel) for phrase-final words and marks on the words that
+sound uncertain, so the same pass trains Knarr, the cue classifier and the certainty tagger. The next Knarr version (r) is n + Round 9, gated
+on the evaluation sample of 10.1.
+
+### 10.4 Speaker-relative output: `knarr --relative`
+
+The absolute score answers "is this word creaky?"; a habitual creaker scores high on most words. `knarr AUDIO WORDS --relative` adds
+`rel_z`, the logit of the word's score as a z-score among all scored words of the call, and `rel_pct`, its percentile there; one speaker's
+words per call, at least 100 (otherwise the columns stay empty). On Round 8 (all 11 speakers, Knarr n), pooled AUC of "more" against "as
+usual": score 0.758, `rel_z` 0.783 (0.782 when the speaker's statistics come from only 100 of their words, 20 draws), `rel_pct` 0.777;
+the mean of the top-3 logits behaves the same (0.759 → 0.785). Within one speaker the order does not change. Sections 8.4 and 9.3 explain
+why this goes on a separate output and not into the score.
+
+### 10.5 Knarr q: distillation from the turn-taking and certainty models
+
+A cheap check of the last co-learning variant. **Knarr q** = Knarr n + three heads on the shared trunk (Linear 256 → 1) predicting, on the
+word frames of the 12,808 Spontal utterance clips that already carry the voice-view frame targets, the VAP p_hold and p_yield at the word
+end and the certainty tagger's p_unc (276,723 words, 3.1 M frames; BCE against the soft targets, weight 0.05, inside the existing
+frame-target batch); the heads are dropped from the saved model, which therefore loads and scores exactly as n. Gate declared before the
+runs: q replaces n only if it is better on the evaluation sample with a paired interval above 0, and not lower than n by more than 0.01 on
+the Swedish test set and Round 8. Result: Swedish test AUC 0.895 (n 0.895), pool-weighted 0.855 (0.856), Nord-Parl 2 0.846 (0.846),
+Round 8 within-person "more" 0.807 (0.807). As expected from section 9.5, the shared information is already in the trunk.
+
+## 11. Reproduction
 
 The analysis scripts (`lung2_data.py`, `lung2_words.py`, `lung2_fit.py`, `knarr_context_fit.py`, `lung3_tables.py`, `lung3_balance.py`,
 `lung3_hmm.py`, `lung3_planner.py`, `creak_view_data.py round4`) are kept with the lab's non-public analysis code, as the corpora are not
@@ -290,3 +629,14 @@ utterance), `en_select.py report|select` (the table above; the round 6 pools), `
 `en_lowpitch.py` (section 7.1's cues, REAPER via `knarr.inspect.reaper`), `en_round7.py` (section 7.2's pools and items) and, for 7.3,
 `knarr_data_r6.py` (round-6 clips and frame targets), `knarr_train.py n <seed> [steps] [fold]`, `knarr_en_eval.py` and the bench scripts, kept
 with the same analysis code; ESD, MSP-Podcast and MAGES are licensed separately.
+
+Sections 7.4–10, kept with the same non-public analysis code: `knarr_data_r7.py` and `knarr_data_r8.py` (Round 7 and 8 rows; Round 8 clips
+cut from the page's own PCM), `knarr_train.py o|p|q <seed> [steps] [fold]` (p: Round 8 person folds r0–r3), `knarr_r8_eval.py` and
+`r8_state.py` (8.3, 8.4); `creak_resid.py`, `creak_mech.py` and the phase scripts `joe_phase.py`, `joe_phase_combine.py`,
+`joe_phase_stats.py` (8.1); `round8_build.py`, `round8_sv_build.py`, `round8_analyse.py`, `round8_sv_analyse.py` (8.2); `err_test.py`,
+`knarr_heads.py`, `ext_test.py`, `layer_feats.py`, `probe_eval.py`, `probe_curve.py`, `creak_ctx.py`, `cert_creak_test.py`, `ctx_probe.py`,
+`spk_habit.py` (9); `eval_build.py`, `eval_clips.py`, `knarr_evalsample.py` (10.1); `cf_select.py`, `cf_feats.py`, `cf_render.py` (calling
+formant_tracker's `gate_k0c_make_clips.make_features`, `gate_k0_lowf0_render`, `creak_tuner.compose_conditioning` and
+`cycle_deletion.apply_cycle_deletion`), `cf_items.py`, `cf_analyse.py` (10.2); `c2_build.py cand|score|select|items`, `knarr_data_r9.py`,
+`r9_analyse.py` (10.3); `rel_check.py` (10.4); `c3_aux_targets.py` (10.5). The relative output is `knarr.cli.relative_scores` in this
+repository. Knarr o, p and q are not released.

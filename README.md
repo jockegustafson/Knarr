@@ -78,11 +78,17 @@ for r in det.score_file("dialog.wav", words, channel=0):
 knarr dialog.wav dialog.TextGrid --tier words --channel 0 -o creak.tsv
 knarr dialog.wav words.tsv --model f4n2
 knarr dialog.wav words.tsv --context -o creak.tsv       # adds a `context` column (needs pyreaper)
+knarr talk.wav words.tsv --relative -o creak.tsv      # adds rel_z / rel_pct: creakier than this speaker usually is?
 ```
 
 The word list is either a Praat TextGrid (its first interval tier, or the one named with `--tier`) or a TSV/CSV file with a header naming
 the columns `start`, `end` and optionally `word`. The output is a TSV with one row per word: word, start, end, score, status, n_support.
 To get a TextGrid back with a `creak` tier added: `python examples/score_textgrid.py dialog.wav dialog.TextGrid --tier words`.
+
+`score` is absolute: is this word creaky? A habitual creaker scores high on most words. `--relative` adds the word's score relative to the
+speaker's own words (`rel_z`: z-score of its logit, `rel_pct`: percentile), which answers "creakier than this speaker usually is?". Give one
+speaker's words per call (one channel of a dialogue, or one speaker's tier) and at least 100 of them. On the lab's speaker-relative labels
+(11 speakers) it raises the pooled AUC from 0.758 to 0.783; within one speaker the order does not change.
 
 ## Try it in the browser
 

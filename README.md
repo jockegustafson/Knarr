@@ -3,7 +3,8 @@
 Word-level **creak (vocal fry) detection for conversational speech**. Knarr scores how creaky each word sounds, from 0 (modal) to 1
 (creaky), from the audio and the words' start and end times. On a held-out Swedish dialogue test set (274 words labelled by ear) it
 reaches **AUC 0.90**, against 0.80 for F4N2, 0.79 for DeepFry and 0.66 for CreaPy on the same words. On 317 words drawn at random from
-Swedish dialogue, radio and podcasts it reaches 0.85 (F4N2 0.79). Its scores stay level on mp3, phone-band, noisy and reverberant audio. A 10-minute file takes a few seconds on a GPU. *Knarr* is Swedish for creak.
+Swedish dialogue, radio and podcasts it reaches 0.85 (F4N2 0.79), and on 1,061 words of American English conversation that the
+Buckeye corpus transcribers tagged creaky or not, 0.93 (DeepFry 0.81, F4N2 0.91). Its scores stay level on mp3, phone-band, noisy and reverberant audio. A 10-minute file takes a few seconds on a GPU. *Knarr* is Swedish for creak.
 
 ```bash
 pip install "knarr[gate] @ git+https://github.com/jockegustafson/Knarr.git"
@@ -207,8 +208,9 @@ the Swedish pseudo-labels, which are words where F4N2 and the glottal-cycle view
 | English label round | round 6: ESD, MSP-Podcast, MAGES (words Knarr v2 was unsure about) | 268 words | – | r |
 | EGG-labelled windows | training speakers of AVID, CMU ARCTIC, TAVA, Saarbrücken healthy | 2,254 windows | – | r |
 
-Tried and not adopted: Buckeye's own creak tags, and Norwegian (NB Samtale), Danish (CoRal) and German (Emilia) frame targets. The
-corpus links and licences are in the F4N2 report (`formant_tracker/docs/F4N2_CREAK_DETECTOR_REPORT.md`, section 3.2).
+Tried and not adopted: Norwegian (NB Samtale), Danish (CoRal) and German (Emilia) frame targets. The
+corpus links and licences are in the F4N2 report (`formant_tracker/docs/F4N2_CREAK_DETECTOR_REPORT.md`, section 3.2). An earlier test with Buckeye's own creak
+tags as training labels used misaligned features and is void ([docs/REPORT.md](docs/REPORT.md), section 11.5).
 
 ## If something goes wrong
 

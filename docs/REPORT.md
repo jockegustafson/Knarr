@@ -2,7 +2,7 @@
 
 Technical report, KTH Speech, Music and Hearing, 2026-11-22, section 7 added 2026-11-26, 7.1–7.3 the same day (Knarr 1.4.1); 7.4 and
 sections 8–10 added 2026-11-29 (`knarr --relative`); section 11 (the evaluation sample and Round 9 labelled, Knarr r, the default model
-of Knarr 1.5.0) added 2026-12-02. Joakim Gustafson.
+of Knarr 1.5.0, and an erratum for the Buckeye bench) added 2026-12-02. Joakim Gustafson.
 
 ## Abstract
 
@@ -265,15 +265,18 @@ cross-validated figure is a test.
 | Swedish test set | 0.881 | 0.894 | 0.895 | 0.895 | DeepFry 0.793 |
 | Swedish rounds (development speakers) | 0.862 | 0.868 | 0.864 | 0.870 | |
 | DanPASS stød (da) | 0.734 | 0.730 | 0.743 | 0.741 | DeepFry 0.727 |
-| Buckeye tags (en) | 0.567 | 0.564 | 0.556 | 0.556 | DeepFry 0.814 |
+| Buckeye tags (en)¹ | 0.926 | 0.933 | 0.929 | 0.934 | DeepFry 0.814 |
 | AVID (en, EGG) | 0.976 | 0.971 | 0.994 | 0.994 | |
 | CMU ARCTIC jmk (en, EGG) | 0.791 | 0.764 | 0.782 | 0.795 | |
 | PTDB-TUG (en, EGG) | 0.828 | 0.812 | 0.839 | 0.839 | DeepFry 0.858 |
 | TAVA (en, EGG) | 0.694 | 0.606 | 0.879 | 0.892 | |
 | Saarbrücken healthy (de, EGG) | 0.891 | 0.858 | 0.934 | 0.931 | |
 | FLombard (fr, EGG) | 0.882 | 0.874 | 0.915 | 0.914 | |
-| mean, held-out human-labelled sets (without round 6) | 0.761 | 0.764 | 0.764 | 0.766 | |
+| mean, held-out human-labelled sets (without round 6)¹ | 0.851 | 0.856 | 0.858 | 0.860 | |
 | mean, held-out EGG sets | 0.844 | 0.814 | 0.890 | 0.894 | |
+
+¹ Corrected 2026-12-02 (section 11.5): the Buckeye row first read 0.567 / 0.564 / 0.556 / 0.556 and the human-set mean
+0.761 / 0.764 / 0.764 / 0.766, from misaligned stored features.
 
 On the Swedish test set's pool-weighted AUC (each word weighted by its stratum's share), n is 0.856 against z's 0.874.
 
@@ -712,15 +715,17 @@ Cross-corpus bench (as in 7.3; AUC; seen sets left out of the means; round 6 is 
 | Swedish test set | 0.881 | 0.895 | 0.897 | DeepFry 0.793 |
 | Swedish rounds (development speakers) | 0.862 | 0.870 | 0.873 | |
 | DanPASS stød (da) | 0.734 | 0.741 | 0.746 | DeepFry 0.727 |
-| Buckeye tags (en) | 0.567 | 0.556 | 0.557 | DeepFry 0.814 |
+| Buckeye tags (en)¹ | 0.926 | 0.934 | 0.934 | DeepFry 0.814 |
 | AVID (en, EGG) | 0.976 | 0.994 | 0.994 | |
 | CMU ARCTIC jmk (en, EGG) | 0.791 | 0.795 | 0.767 | |
 | PTDB-TUG (en, EGG) | 0.828 | 0.839 | 0.842 | DeepFry 0.858 |
 | TAVA (en, EGG) | 0.694 | 0.892 | 0.895 | |
 | Saarbrücken healthy (de, EGG) | 0.891 | 0.931 | 0.928 | |
 | FLombard (fr, EGG) | 0.882 | 0.914 | 0.909 | |
-| mean, held-out human-labelled sets (without round 6) | 0.761 | 0.766 | 0.768 | |
+| mean, held-out human-labelled sets (without round 6)¹ | 0.851 | 0.860 | 0.863 | |
 | mean, held-out EGG sets | 0.844 | 0.894 | 0.889 | |
+
+¹ Corrected 2026-12-02 (section 11.5); first published as 0.567 / 0.556 / 0.557 (Buckeye) and 0.761 / 0.766 / 0.768 (mean).
 
 The gate passes on the pooled AUC (interval above 0) but not on the macro AUC; the gate's wording did not say which. The test set and
 Round 8 are not lower. Against v2, the model released until now, r is ahead on all three evaluations: the evaluation sample, the test
@@ -742,6 +747,22 @@ training-only heads (`v_*`, `d_creak`) removed and the feature normalisation, wr
 (`MANIFEST_knarr_v2.json`); `knarr_e` and `f4n2` are unchanged. The network, features and scoring rule are those of v2, so scores are on
 the same scale. On the evaluation sample, 23 % of the words (weighted) are creaky. At 0.5, r marks 14 % of them (v2 16 %, F4N2 14 %), with a mean score of 0.18 (v2 0.19). A fixed threshold therefore counts slightly less creak than with v2, and both under-count it. The context model (`context_v1.json`, section 5) is unchanged. It was trained on Knarr v2's decisions and is a
 separate view; `knarr-inspect --pick disagree` now compares it with r. The packaged model reproduces the training scorer on the 198 clean development words of the robustness test (Pearson 0.999999, largest difference 0.006, every word on the same side of 0.5), and `model="knarr_v2"` reproduces the 1.4.1 scores exactly. On the README's example (a 7-second Swedish recording), the two phrase ends that v2 scored 0.59 and 0.71 get 0.18 and 0.29 from r. The seeds disagree on them (0.01 / 0.39 / 0.12 and 0.01 / 0.67 / 0.20), and every version since v2 scores them lower: they are borderline words.
+
+### 11.5 Erratum: the Buckeye bench (2026-12-02)
+
+Knarr scored near chance on Buckeye's transcriber tags (`<VOICE=creaky>`, 1,061 words of speakers s01–s04; 0.56 against DeepFry's 0.81).
+The cause was a bug in the feature extraction, not the detector. The extractor resumes an interrupted run by appending to its feature
+file, but it saved its index only every 500 clips. One interrupted run on the Buckeye clips left about 382 clips of unindexed frames in the
+file, so every later clip's offset pointed about 382 clips too early, and those words were scored on the wrong clip's features. Scoring
+the same words from the audio with the released package gives Knarr r 0.934, Knarr v2 0.926 and F4N2 0.906. After the Buckeye features
+were extracted again, the bench agrees (tables in 7.3 and 11.3). Pooling the frame evidence differently changes little: mean 0.940,
+maximum 0.934, share of frames above 0.1 / 0.3 / 0.5 0.914 / 0.885 / 0.866, against 0.935 for the word score's top-3 pooling.
+
+Every other stored feature set (the Swedish clips, Spontal in full, rounds 3–9, the EGG windows, the degraded copies) was checked: in
+each, the indexed frames equal the file's frames exactly. So no released model and no Swedish result is affected. Ablation f (section 60
+of the TTS report: Buckeye's tags as training labels) did use the misaligned features, so its result ("Buckeye's tags hurt Swedish") is
+void. It has not been rerun: Knarr already scores the tags at 0.93 without them. The extractor now cuts a resumed file back to its index
+before appending (`knarr_feats.py`).
 
 ## 12. Reproduction
 
@@ -768,5 +789,5 @@ repository. Knarr o, p and q are not released.
 Section 11: `knarr_evalsample.py` (EVAL_MODELS / EVAL_REF choose the models and the reference of the paired bootstrap; Nord-Parl 2 dropped),
 `r9_analyse.py`, `knarr_data_r9.py` and `r9_featcheck.py` (Round 9 rows and the feature check), `knarr_train.py r <seed>`, `knarr_eval.py`,
 `knarr_boot_r.py` (test-set bootstrap against v2 and n), `knarr_r8_eval.py`, `knarr_robust.py r_compare`, `bench_score.py` and
-`bench_eval.py`, `knarr_parity_r.py` (package against the training scorer), kept with the same analysis code. `tools/export_knarr_r.py`
+`bench_eval.py`, `knarr_parity_r.py` (package against the training scorer), `buckeye_pool.py` (11.5), kept with the same analysis code. `tools/export_knarr_r.py`
 in this repository writes `knarr_r.npz` and its manifest from the three checkpoints.

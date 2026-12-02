@@ -1,6 +1,6 @@
 """knarr-demo: a local web page for trying the creak detectors (record or load audio -> spectrogram with the creak decisions on top).
 
-    knarr-demo [--port 8765] [--model knarr|f4n2] [--device cuda|mps|cpu] [--host 127.0.0.1]
+    knarr-demo [--port 8765] [--model knarr|knarr_v2|knarr_e|f4n2] [--device cuda|mps|cpu] [--host 127.0.0.1]
 
 then open http://localhost:8765 in a browser on the same machine (the microphone works on localhost; from another machine the browser
 needs https, so load files there instead). The page decodes any audio the browser can play, sends it as 16 kHz mono, and the server answers:
@@ -81,7 +81,7 @@ def main():
     global DET
     ap = argparse.ArgumentParser(description="Knarr creak demo page (local)")
     ap.add_argument("--port", type=int, default=8765); ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--model", default="knarr", choices=["knarr", "knarr_e", "f4n2"]); ap.add_argument("--device"); ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--model", default="knarr", choices=["knarr", "knarr_v2", "knarr_e", "f4n2"]); ap.add_argument("--device"); ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
     from . import CreakDetector
     print("loading the detector and WavLM (first run downloads WavLM-large, ~1.2 GB) ...", flush=True)

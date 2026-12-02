@@ -1,4 +1,4 @@
-"""knarr AUDIO WORDS [--model knarr|f4n2] [--channel N] [--no-gate] [--context] [--relative] [--device cuda|cpu] [-o out.tsv]
+"""knarr AUDIO WORDS [--model knarr|knarr_v2|knarr_e|f4n2] [--channel N] [--no-gate] [--context] [--relative] [--device cuda|cpu] [-o out.tsv]
 
 WORDS: a Praat TextGrid (the first interval tier, or --tier NAME; empty intervals skipped) or a TSV/CSV: with a header naming the columns
 start, end and optionally word (any order, so this tool's own output works), or without a header: start, end[, word]. Writes TSV: word, start, end, score, status, n_support.
@@ -49,7 +49,7 @@ def relative_scores(scores, min_words=100):
 def main():
     ap = argparse.ArgumentParser(description="Knarr / F4N2 creak word detector"); ap.add_argument("audio"); ap.add_argument("words")
     ap.add_argument("--channel", type=int); ap.add_argument("--tier"); ap.add_argument("--no-gate", action="store_true")
-    ap.add_argument("--device"); ap.add_argument("-o", "--out"); ap.add_argument("--model", default="knarr", choices=["f4n2", "knarr", "knarr_e"])
+    ap.add_argument("--device"); ap.add_argument("-o", "--out"); ap.add_argument("--model", default="knarr", choices=["f4n2", "knarr", "knarr_v2", "knarr_e"])
     ap.add_argument("--context", action="store_true", help="add the context model's creak expectation per word (needs pyreaper)")
     ap.add_argument("--relative", action="store_true", help="add rel_z / rel_pct: the score relative to the other words of this call (one speaker, >= 100 words)")
     a = ap.parse_args()

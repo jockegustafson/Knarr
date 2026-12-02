@@ -11,7 +11,8 @@ from .gate import voiced_for_words
 from .model import INSUFFICIENT_SUPPORT, Net, frame_centres, frame_evidence, score_words
 
 
-MODELS = {"f4n2": ("MANIFEST.json", "f4n2_v1.npz"), "knarr": ("MANIFEST_knarr.json", "knarr_v2.npz"), "knarr_e": ("MANIFEST_knarr_e.json", "knarr_e.npz")}
+MODELS = {"f4n2": ("MANIFEST.json", "f4n2_v1.npz"), "knarr": ("MANIFEST_knarr.json", "knarr_r.npz"),
+          "knarr_v2": ("MANIFEST_knarr_v2.json", "knarr_v2.npz"), "knarr_e": ("MANIFEST_knarr_e.json", "knarr_e.npz")}   # knarr = Knarr r since 1.5.0
 
 
 def _weights(model="f4n2"):

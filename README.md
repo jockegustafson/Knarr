@@ -2,8 +2,8 @@
 
 Word-level **creak (vocal fry) detection for conversational speech**. Knarr scores how creaky each word sounds, from 0 (modal) to 1
 (creaky), from the audio and the words' start and end times. On a held-out Swedish dialogue test set (274 words labelled by ear) it
-reaches **AUC 0.88**, against 0.80 for F4N2, 0.79 for DeepFry and 0.66 for CreaPy on the same words, and its scores stay level on mp3,
-phone-band, noisy and reverberant audio. A 10-minute file takes a few seconds on a GPU. *Knarr* is Swedish for creak.
+reaches **AUC 0.90**, against 0.80 for F4N2, 0.79 for DeepFry and 0.66 for CreaPy on the same words. On 317 words drawn at random from
+Swedish dialogue, radio and podcasts it reaches 0.85 (F4N2 0.79). Its scores stay level on mp3, phone-band, noisy and reverberant audio. A 10-minute file takes a few seconds on a GPU. *Knarr* is Swedish for creak.
 
 ```bash
 pip install "knarr[gate] @ git+https://github.com/jockegustafson/Knarr.git"
@@ -14,21 +14,24 @@ knarr-inspect dialog.wav words.tsv -o check.html  # a page for checking words by
 
 ```
 word     start  end    score  status
-Hej,     2.580  3.600  0.00   ok
-förstår  4.460  4.900  0.00   ok
-säger.   5.060  5.460  0.59   ok
+Hej,     2.580  3.600  0.01   ok
+förstår  4.460  4.900  0.01   ok
+säger.   5.060  5.460  0.18   ok
 här      5.900  6.040  0.00   ok
-ut.      6.340  6.680  0.71   ok
+ut.      6.340  6.680  0.29   ok
 ```
 
-Five of the 17 words of a 7-second Swedish recording: the two phrase ends, *säger.* and *ut.*, are creaky, the rest is modal.
+Five of the 17 words of a 7-second Swedish recording: only the two phrase ends, *säger.* and *ut.*, show more than a trace of creak;
+every other word scores below 0.02. Both are borderline: the previous default, Knarr v2, scored them 0.59 and 0.71.
 
 The package contains two detectors:
 
-- **Knarr** (default, version 2): F4N2 trained further. F4N2's own labelled words and EGG data stay in its training, and Swedish
-  spontaneous dialogue (Spontal, SR interviews) is added, with glottal-cycle (VoiceMapping) and DeepFry frame targets. It is also trained
-  on degraded copies of its audio (mp3, phone band, noise, reverb), so its scores hold on radio, podcast and phone recordings.
-  `model="knarr_e"` gives the first Knarr (2026-11-18) for reproducing earlier results.
+- **Knarr** (default; version r since 1.5.0): F4N2 trained further. F4N2's own labelled words and EGG data stay in its training. Added
+  to them: Swedish spontaneous dialogue (Spontal, SR interviews) with glottal-cycle (VoiceMapping) and DeepFry frame targets, and four
+  rounds of words labelled by ear, aimed at the words earlier versions got wrong (Swedish dialogue, radio and podcasts; English emotional,
+  podcast and read speech). It is also trained on degraded copies of its audio (mp3, phone band, noise, reverb), so its scores hold on
+  radio, podcast and phone recordings. `model="knarr_v2"` gives the previous default (2026-11-19) and `model="knarr_e"` the first
+  Knarr (2026-11-18), for reproducing earlier results.
 - **F4N2**: Joakim Gustafson's original detector (WavLM-large layers 0 + 3, three seeds). It was pretrained on EGG recordings in English,
   German and Swedish and fine-tuned on words labelled by ear, about 90 % of them English, plus Swedish words and Danish stød.
 
@@ -137,25 +140,32 @@ them as `[{code, word, src: {audio, start, end}, label, type, spans: [{s, e}]}]`
 
 Use **Knarr** for Swedish conversation. AUC below is measured on the lab's Swedish test set: 274 words from Spontal and other Swedish dialogue corpora, labelled by ear, never used in training (1.0 is perfect, 0.5 is chance).
 
-| Model | Trained on | Voicing check | Swedish test AUC | Women | Men |
-| --- | --- | --- | --- | --- | --- |
-| F4N2 | labelled words, mostly English; EGG in 3 languages | on | 0.80 | 0.75 | 0.84 |
-| Knarr e (first version) | F4N2's data + Swedish dialogue (labels, pseudo-labels, glottal-cycle targets) | off | 0.874 | 0.89 | 0.89 |
-| **Knarr v2** (default) | Knarr e + channel augmentation | off | **0.881** | 0.90 | 0.89 |
+| Model | Trained on | Voicing check | Swedish test AUC | Women | Men | Random words |
+| --- | --- | --- | --- | --- | --- | --- |
+| F4N2 | labelled words, mostly English; EGG in 3 languages | on | 0.80 | 0.75 | 0.84 | 0.79 |
+| Knarr e (first version) | F4N2's data + Swedish dialogue (labels, pseudo-labels, glottal-cycle targets) | off | 0.874 | 0.89 | 0.89 | 0.83 |
+| Knarr v2 (default 1.2–1.4) | Knarr e + channel augmentation | off | 0.881 | 0.90 | 0.89 | 0.83 |
+| **Knarr r** (default from 1.5.0) | Knarr v2 + label rounds 3, 4, 6 (English) and 9, EGG-labelled windows | off | **0.897** | 0.90 | 0.90 | **0.85** |
 
-On recordings weighted as they occur in the corpora (pool-weighted AUC), Knarr v2 reaches 0.88, Knarr e 0.85 and F4N2 0.74.
+*Random words*: 317 words drawn at random (not by any detector) from held-out speakers of Spontal, the SR interviews, Spanarna and 18
+other Swedish radio and podcast corpora, weighted back to the corpora; mean AUC over the four groups. Spontal is easy for every Knarr
+(0.92), radio and podcast speech harder (0.80–0.85). About 23 % of the words in these corpora are creaky; at 0.5 Knarr r marks 14 %
+(precision 0.66, recall 0.42), so 0.5 under-counts creak there. Knarr r against v2: +0.016 on the test set, +0.020 on the random words,
+0.807 against 0.792 on the speaker-relative labels. It gains on every set, but no single difference is outside its 95 % interval
+([docs/REPORT.md](docs/REPORT.md), section 11).
 
 **Robustness** (198 development words, each clip degraded eight ways: mp3 at 32 and 64 kbit/s, phone band with mu-law, 4 kHz low-pass,
 white noise at 20 and 10 dB, pink noise at 15 dB, reverb with RT60 0.5 s). Ranking hardly changes for either model, but Knarr e's scores
 fell (on average by 0.09, by 0.19 in 10 dB noise), so with a fixed threshold it under-reported creak in noisy or phone-like audio. Knarr v2
-keeps the score level (average change -0.00, mean absolute change 0.07 against 0.12).
+and r keep the score level (average change -0.00 and -0.01, mean absolute change 0.07 and 0.08 against 0.12).
 
 - **Scores are word values,** not frame probabilities, and there is no calibrated threshold. 0.5 is a reasonable start; pick your own
   operating point on labelled data.
 - **`INSUFFICIENT_SUPPORT`** (F4N2 only) means the word had fewer than 2 voiced frames, so F4N2 gives no score. About a third of such words
   are creaky; Knarr scores them anyway (AUC about 0.86 on them).
 - **Other languages:** F4N2's labels are mostly English, and its direct predecessor F4 was tested on unseen English speakers (EARS, AUROC 0.87);
-  Knarr was tested only on Swedish. A multilingual Knarr (Norwegian, Danish,
+  Knarr r has also been trained on 268 English words labelled by ear (acted emotional, podcast and read speech). Knarr n, with the same
+  English training, reached 0.71 on them by speaker cross-validation, against 0.66 for v2. A multilingual Knarr (Norwegian, Danish,
   German frame targets) did not improve Swedish and was not adopted; nothing has been tested on other languages yet.
 
 ## Where creak is expected: the context model
@@ -192,7 +202,10 @@ the Swedish pseudo-labels, which are words where F4N2 and the glottal-cycle view
 | New Swedish labels | DanPASS 74 and Spontal 50 ledger items; a correction round, Spontal 103 and SR interviews 105 | 332 words | – | yes |
 | Pseudo-labels | Spontal, SR interviews (Swedish) | 23,845 words | – | yes |
 | Glottal-cycle and DeepFry frame targets | Spontal, SR interviews (Swedish) | 10,549 clips + 12,808 utterances (26.6 h) | – | yes |
-| Degraded copies (v2) | the Knarr clips above, mp3 / phone / low-pass / noise / reverb | one copy per clip | – | v2 only |
+| Degraded copies (v2) | the Knarr clips above, mp3 / phone / low-pass / noise / reverb | one copy per clip | – | from v2 |
+| Label rounds aimed at errors | Swedish: round 3 (dialogue, quiz game, podcasts; by uncertainty), round 4 (radio, podcasts; Knarr vs context model), Round 9 (radio, podcasts, dialogue; where Knarr, VAP and a certainty tagger fail or disagree) | 170 + 148 + 182 words | – | r |
+| English label round | round 6: ESD, MSP-Podcast, MAGES (words Knarr v2 was unsure about) | 268 words | – | r |
+| EGG-labelled windows | training speakers of AVID, CMU ARCTIC, TAVA, Saarbrücken healthy | 2,254 windows | – | r |
 
 Tried and not adopted: Buckeye's own creak tags, and Norwegian (NB Samtale), Danish (CoRal) and German (Emilia) frame targets. The
 corpus links and licences are in the F4N2 report (`formant_tracker/docs/F4N2_CREAK_DETECTOR_REPORT.md`, section 3.2).
@@ -227,6 +240,12 @@ corpus links and licences are in the F4N2 report (`formant_tracker/docs/F4N2_CRE
 - English (1.4.1, 2026-11-26): Knarr v2 and F4N2 measured on 63,178 aligned words of acted emotional (ESD), podcast (MSP-Podcast) and
   read (MAGES) English; a 291-word labelling round from the words where Knarr is unsure is under way ([docs/REPORT.md](docs/REPORT.md),
   section 7). The inspection page no longer grows its views on high-density screens.
+- `knarr --relative` (2026-11-29): the score relative to the speaker's own words ([docs/REPORT.md](docs/REPORT.md), section 10.4).
+- Knarr r (1.5.0, 2026-12-02): like every Knarr version, F4N2's three seeds trained for 2,000 steps (best development step kept), here on
+  v2's data plus Swedish rounds 3, 4 and 9, English round 6 and EGG-labelled windows of the EGG corpora's training speakers; the versions
+  in between (w, x, z, n; report sections 4 and 7) each added one of these. It replaced v2 after a 317-word random-word sample, the test
+  set and the speaker-relative labels all came out in its favour (report section 11). The packaged model reproduces the training scorer
+  (Pearson 0.999999, largest difference 0.006 on 198 development words). `tools/export_knarr_r.py` writes its weights.
 - Weights: `knarr/weights/*.npz` with SHA-256 manifests checked at load time.
 
 Questions and bug reports: Joakim Gustafson, KTH Speech, Music and Hearing.

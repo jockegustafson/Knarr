@@ -1,7 +1,8 @@
 # Knarr: where creak occurs, and what the lungs have to do with it
 
 Technical report, KTH Speech, Music and Hearing, 2026-11-22, section 7 added 2026-11-26, 7.1–7.3 the same day (Knarr 1.4.1); 7.4 and
-sections 8–10 added 2026-11-29 (`knarr --relative`). Joakim Gustafson.
+sections 8–10 added 2026-11-29 (`knarr --relative`); section 11 (the evaluation sample and Round 9 labelled, Knarr r, the default model
+of Knarr 1.5.0) added 2026-12-02. Joakim Gustafson.
 
 ## Abstract
 
@@ -552,7 +553,8 @@ radio and podcast corpora pooled 124 (from 18 corpora), plus 104 Nord-Parl 2 wor
 sizes per group are kept, so results weight back to the corpora: a word weighs its stratum's pool over the stratum's labelled words, with
 Nord-Parl 2 split into its 0–0.1 bin and the rest. Figures: the mean of the five groups' weighted AUCs, the pooled weighted AUC, per
 group, the share of *low, not creak* words scored ≥ 0.5, weighted precision and recall, and paired bootstrap differences within strata.
-Labels as Round 7 (creak / modal / low, not creak / unsure / no speech / echo, creaky stretches optional).
+Labels as Round 7 (creak / modal / low, not creak / unsure / no speech / echo, creaky stretches optional). The Nord-Parl 2 words were
+later taken out (section 11.1).
 
 ### 10.2 Counterfactual creak
 
@@ -598,7 +600,7 @@ uncertain and certain contexts), *yield_nocreak* 40 (final, P(yield) ≥ 0.6, Kn
 time), *hold_creak* 40 (medial, p_hold ≥ 0.8, Knarr n ≥ 0.7, speakers with < 15 % creak), *unsure* 70 (Knarr n 0.3–0.7). Each word gets its
 creak label (as Round 7) and, optionally, the end cue (hold, yield, invite a backchannel) for phrase-final words and marks on the words that
 sound uncertain, so the same pass trains Knarr, the cue classifier and the certainty tagger. The next Knarr version (r) is n + Round 9, gated
-on the evaluation sample of 10.1.
+on the evaluation sample of 10.1. Results in section 11.2.
 
 ### 10.4 Speaker-relative output: `knarr --relative`
 
@@ -619,7 +621,129 @@ runs: q replaces n only if it is better on the evaluation sample with a paired i
 the Swedish test set and Round 8. Result: Swedish test AUC 0.895 (n 0.895), pool-weighted 0.855 (0.856), Nord-Parl 2 0.846 (0.846),
 Round 8 within-person "more" 0.807 (0.807). As expected from section 9.5, the shared information is already in the trunk.
 
-## 11. Reproduction
+## 11. Knarr r, the default from Knarr 1.5.0 (2026-12-02)
+
+### 11.1 The evaluation sample, labelled
+
+Before labelling, the annotator took the Nord-Parl 2 words out of the sample (2026-11-30): parliament audio has strong room echo and is
+slow to judge. The sample's 184 Nord-Parl 2 words (80 random, 104 from F4N2's 0–0.1 bin) are hidden, so it now estimates the four
+non-parliament groups. The remaining words were labelled on 2026-12-01: 317 words with a creak, modal or *low, not creak* label (83 creak;
+*low* counts as not creak), from Spontal 80 (22 creak), the SR interviews 80 (28), Spanarna 39 (7) and the other radio and podcast corpora
+118 (26). Echo, unsure and no-speech words are left out; hidden repeats agree in 75 % of cases. All figures below are weighted back to the
+corpora as described in 10.1. "Macro" is the mean of the four groups' AUCs, "pooled" the AUC over all words; precision and recall are at
+the given score threshold.
+
+| model | macro | pooled | Spontal | SR interviews | Spanarna | other | P / R at 0.5 | P / R at 0.9 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| F4N2 (ungated) | 0.792 | 0.758 | 0.888 | 0.776 | 0.750 | 0.753 | 0.67 / 0.43 | 0.86 / 0.24 |
+| Knarr v2 (default until 1.4.1) | 0.828 | 0.772 | 0.926 | 0.798 | 0.821 | 0.766 | 0.65 / 0.47 | 0.65 / 0.39 |
+| Knarr x | 0.846 | 0.796 | 0.923 | 0.801 | 0.871 | 0.789 | 0.66 / 0.50 | 0.83 / 0.35 |
+| Knarr z | 0.846 | 0.797 | 0.918 | 0.799 | 0.875 | 0.791 | 0.68 / 0.46 | 0.79 / 0.42 |
+| Knarr n | 0.841 | 0.790 | 0.916 | 0.804 | 0.862 | 0.783 | 0.63 / 0.43 | 0.78 / 0.39 |
+| Knarr o | 0.841 | 0.811 | 0.915 | 0.814 | 0.826 | 0.808 | 0.63 / 0.42 | 0.84 / 0.38 |
+| Knarr p | 0.841 | 0.803 | 0.926 | 0.789 | 0.848 | 0.800 | 0.79 / 0.42 | 0.88 / 0.28 |
+| Knarr q | 0.842 | 0.790 | 0.915 | 0.806 | 0.862 | 0.783 | 0.63 / 0.43 | 0.78 / 0.39 |
+| **Knarr r** | **0.848** | **0.806** | 0.922 | 0.817 | 0.853 | 0.801 | 0.66 / 0.42 | 0.84 / 0.38 |
+
+Paired bootstrap differences within strata, against n (1,000 resamples): x +0.005 / +0.007, z +0.005 / +0.007, o −0.001 / +0.021
+(−0.000 to +0.048), p −0.000 / +0.013, q +0.000 / −0.000, v2 −0.014 / −0.017 (macro / pooled); every interval includes 0.
+
+**Reading.** Every Knarr version is ahead of F4N2, and the versions are within noise of each other. Spontal, the corpus Knarr was built
+on, is easy (0.92–0.93). Radio and podcast speech is where Knarr is weakest (0.77–0.82): closer microphones, more varied voices and
+studio processing. Recall at 0.5 is about 0.43 for every model: in the corpora as they are, Knarr at 0.5 misses more than half of the
+words the annotator hears as creaky, and those misses are mostly the quiet, aperiodic word ends of section 9.2. The weighted share of
+creaky words in these corpora is 23 %.
+
+### 11.2 Round 9, labelled
+
+The annotator also hid the 112 Nord-Parl 2 words of Round 9 (section 10.3) and labelled the other 198 on 2026-12-01: 191 words
+excluding hidden repeats, 81 creak, 95 modal, 6 *low, not creak*, 4 echo, 4 no speech, 1 unsure. Hidden repeats got the same label 4
+times out of 7. By stratum, using the selection score Knarr n:
+
+| stratum (section 10.3) | words | creak by ear | Knarr n AUC |
+| --- | ---: | ---: | ---: |
+| *low_hi*: Knarr n ≥ 0.6 on low pitch (expected false alarms) | 35 | 80 % | 0.833 |
+| *hold_creak*: medial, VAP says hold, Knarr n ≥ 0.7 | 29 | 72 % | 0.864 |
+| *filler* | 21 | 71 % | 0.867 |
+| *unsure*: Knarr n 0.3–0.7 | 43 | 23 % | 0.432 |
+| *quiet_end*: final, Knarr n ≤ 0.3, little voicing | 35 | 17 % | 0.760 |
+| *yield_nocreak*: final, yield, Knarr n < 0.15, habitual creakers | 28 | 4 % | 0.385 |
+| all | 191 | 42 % | 0.853 |
+
+The suspected false alarms were mostly real: 80 % of the low-pitched words that Knarr scored high were heard as creaky, and only 6 %
+as *low, not creak*. So the false-alarm class of 9.2 is smaller in the training corpora than the test set suggested. Knarr's 0.3–0.7
+band is a coin toss (AUC 0.43), which makes it the right place for more labels. The quiet ends hold most of the misses Knarr can
+still learn: 17 % of them are creaky.
+
+The other two models' parts of the round: 59 of the 78 phrase-final target words got an end cue (yield 37, hold 19, invite a
+backchannel 3). The annotator gave no cue where the speech sounded read rather than conversational (Sommar 11 of 16 final words, the
+dialogue corpora almost never). The cue classifier separates the annotator's yields from holds with AUC 0.92 (VAP p_yield 0.85), but it
+calls 14 of the 19 read sentence ends "yield", so read corpora need their own treatment in the turn-cue labels. No word was marked uncertain, so
+this round cannot check the certainty tagger.
+
+### 11.3 Knarr r
+
+**Knarr r** = Knarr n + Round 9: 182 words (81 creak, 95 modal, 6 *low* trained as modal) from 21 corpora. Of these, 161 train and 21 are
+development words of the persons with crc32 % 5 = 0, added to the step-selection set. Nord-Parl is left out, and no speaker overlaps with
+the evaluation sample. Creak words with marked stretches are trained on the stretches' extent, and Round 9 rows are weighted as the other
+rounds. WavLM features are extracted on the Mac and checked against those used to select the words (r = 0.974 between Knarr n scores
+recomputed from them and the stored ones). 3 seeds × 2,000 steps; best development steps 1,000 / 1,000 / 250. So r's training data is
+v2's plus Swedish rounds 3, 4 and 9, English round 6 and the EGG-labelled windows (sections 4, 7.3); rounds 7 and 8 (Knarr o and p) are
+not in it.
+
+The gate was declared before training, as for q: r replaces n only if it is better on the evaluation sample with a paired interval
+above 0, and not lower than n by more than 0.01 on the Swedish test set and on Round 8.
+
+| measure | Knarr v2 | Knarr n | Knarr r | r − v2 (95 % CI) | r − n (95 % CI) |
+| --- | ---: | ---: | ---: | --- | --- |
+| evaluation sample, macro AUC | 0.828 | 0.841 | 0.848 | +0.020 (−0.009 to +0.054) | +0.007 (−0.005 to +0.019) |
+| evaluation sample, pooled AUC | 0.772 | 0.790 | 0.806 | +0.034 (−0.018 to +0.090) | +0.016 (+0.001 to +0.034) |
+| Swedish test set, AUC (274 words) | 0.881 | 0.895 | 0.897 | +0.016 (−0.000 to +0.034) words, (−0.005 to +0.035) speakers | +0.002 (−0.003 to +0.007) |
+| test set women / men | 0.895 / 0.893 | 0.895 / 0.905 | 0.903 / 0.899 | | |
+| test set, pool-weighted (effective n 41, 9.1) | 0.881 | 0.856 | 0.846 | | |
+| Round 8 within person, "more" vs "as usual" (top-3 logit) | 0.792 | 0.807 | 0.807 | | |
+| robustness: mean score change, 8 channel conditions | 0.074 | | 0.082 | | |
+| robustness: words crossing 0.5, sum of 8 conditions (198 words) | 129 | | 107 | | |
+
+Cross-corpus bench (as in 7.3; AUC; seen sets left out of the means; round 6 is in r's training, so its English row is not a test):
+
+| set | Knarr v2 | Knarr n | Knarr r | best other |
+| --- | ---: | ---: | ---: | --- |
+| Swedish test set | 0.881 | 0.895 | 0.897 | DeepFry 0.793 |
+| Swedish rounds (development speakers) | 0.862 | 0.870 | 0.873 | |
+| DanPASS stød (da) | 0.734 | 0.741 | 0.746 | DeepFry 0.727 |
+| Buckeye tags (en) | 0.567 | 0.556 | 0.557 | DeepFry 0.814 |
+| AVID (en, EGG) | 0.976 | 0.994 | 0.994 | |
+| CMU ARCTIC jmk (en, EGG) | 0.791 | 0.795 | 0.767 | |
+| PTDB-TUG (en, EGG) | 0.828 | 0.839 | 0.842 | DeepFry 0.858 |
+| TAVA (en, EGG) | 0.694 | 0.892 | 0.895 | |
+| Saarbrücken healthy (de, EGG) | 0.891 | 0.931 | 0.928 | |
+| FLombard (fr, EGG) | 0.882 | 0.914 | 0.909 | |
+| mean, held-out human-labelled sets (without round 6) | 0.761 | 0.766 | 0.768 | |
+| mean, held-out EGG sets | 0.844 | 0.894 | 0.889 | |
+
+The gate passes on the pooled AUC (interval above 0) but not on the macro AUC; the gate's wording did not say which. The test set and
+Round 8 are not lower. Against v2, the model released until now, r is ahead on all three evaluations: the evaluation sample, the test
+set and Round 8. Its precision at 0.9 rises from 0.65 to 0.84. No single difference has an interval clear of 0; the case for r is that
+it gains on three independent sets.
+
+On degraded audio (development words, the eight conditions of the v2 robustness test), r's scores move slightly more on average than
+v2's: mean absolute change 0.082 against 0.074 (Knarr e had 0.123). The mean signed change stays near zero (−0.03 to +0.05), and fewer
+words cross 0.5 in seven of the eight conditions. AUC under degradation is within ±0.017 of v2's in every condition.
+
+English: r keeps n's English training (round 6) and adds only Swedish words. Its English cross-validated AUC was not rerun, so n's
+0.713 (section 7.3) stands as the estimate.
+
+### 11.4 Knarr 1.5.0
+
+r became the default on 2026-12-02 (the owner's decision). The package ships `knarr/weights/knarr_r.npz`: the three seeds with the
+training-only heads (`v_*`, `d_creak`) removed and the feature normalisation, written by `tools/export_knarr_r.py`. Its SHA-256 is in
+`MANIFEST_knarr.json` and checked at load. `CreakDetector(model="knarr_v2")` (and `--model knarr_v2`) gives the previous default
+(`MANIFEST_knarr_v2.json`); `knarr_e` and `f4n2` are unchanged. The network, features and scoring rule are those of v2, so scores are on
+the same scale. On the evaluation sample, 23 % of the words (weighted) are creaky. At 0.5, r marks 14 % of them (v2 16 %, F4N2 14 %), with a mean score of 0.18 (v2 0.19). A fixed threshold therefore counts slightly less creak than with v2, and both under-count it. The context model (`context_v1.json`, section 5) is unchanged. It was trained on Knarr v2's decisions and is a
+separate view; `knarr-inspect --pick disagree` now compares it with r. The packaged model reproduces the training scorer on the 198 clean development words of the robustness test (Pearson 0.999999, largest difference 0.006, every word on the same side of 0.5), and `model="knarr_v2"` reproduces the 1.4.1 scores exactly. On the README's example (a 7-second Swedish recording), the two phrase ends that v2 scored 0.59 and 0.71 get 0.18 and 0.29 from r. The seeds disagree on them (0.01 / 0.39 / 0.12 and 0.01 / 0.67 / 0.20), and every version since v2 scores them lower: they are borderline words.
+
+## 12. Reproduction
 
 The analysis scripts (`lung2_data.py`, `lung2_words.py`, `lung2_fit.py`, `knarr_context_fit.py`, `lung3_tables.py`, `lung3_balance.py`,
 `lung3_hmm.py`, `lung3_planner.py`, `creak_view_data.py round4`) are kept with the lab's non-public analysis code, as the corpora are not
@@ -640,3 +764,9 @@ formant_tracker's `gate_k0c_make_clips.make_features`, `gate_k0_lowf0_render`, `
 `cycle_deletion.apply_cycle_deletion`), `cf_items.py`, `cf_analyse.py` (10.2); `c2_build.py cand|score|select|items`, `knarr_data_r9.py`,
 `r9_analyse.py` (10.3); `rel_check.py` (10.4); `c3_aux_targets.py` (10.5). The relative output is `knarr.cli.relative_scores` in this
 repository. Knarr o, p and q are not released.
+
+Section 11: `knarr_evalsample.py` (EVAL_MODELS / EVAL_REF choose the models and the reference of the paired bootstrap; Nord-Parl 2 dropped),
+`r9_analyse.py`, `knarr_data_r9.py` and `r9_featcheck.py` (Round 9 rows and the feature check), `knarr_train.py r <seed>`, `knarr_eval.py`,
+`knarr_boot_r.py` (test-set bootstrap against v2 and n), `knarr_r8_eval.py`, `knarr_robust.py r_compare`, `bench_score.py` and
+`bench_eval.py`, `knarr_parity_r.py` (package against the training scorer), kept with the same analysis code. `tools/export_knarr_r.py`
+in this repository writes `knarr_r.npz` and its manifest from the three checkpoints.

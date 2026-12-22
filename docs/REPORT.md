@@ -958,7 +958,7 @@ yes. The VoXtream3 FT creak labels keep Knarr r unless the user says otherwise.
 - *Acceptance as a mining view*: eval-sample AUC ≥ 0.80. It is a view, not a Knarr replacement; nothing is stacked.
 
 **Tri-view mining pool.**
-- *Source*: the hi-fi corpora (`vx3/ft/hifi_corpora.txt`, 40), raw entry audio (the second GPU server `raw/<c>/<i>.flac`)
+- *Source*: the hi-fi corpora (`vx3/ft/hifi_corpora.txt`, 40), raw entry audio (on the second GPU server, `raw/<c>/<i>.flac`)
   and words (`ft/words/<c>.jsonl`).
 - *Exclusions*: section 0, plus nc_* and all words already labelled in rounds 1–9.
 - *Stratification*:
@@ -1040,7 +1040,7 @@ So:
   - ≤ 6 words per speaker, ≤ 25 per corpus.
 - *Labels*: modal / mild creak / prototypical fry / artifact (unvoiced, synthetic or channel) / unsure / no speech, plus
   optional span marking (Round 9 interface).
-- *Training use* (later, only with a yes): mild + fry = creak, artifact = not creak.
+- *Training use* (later, only with a yes): mild + fry = creak, artifact = not creak. (Superseded the same day: the page was rebuilt on the Round 9 label scale; see the Round 10 page paragraph in 12.7.)
 
 ### 12.5 Timeline and dependencies
 
@@ -1291,7 +1291,7 @@ Mock test (`mock_test.py`: headless Chrome, frozen docs, echoes 400 ms late with
 
 ### 12.7 Decisions (2026-12-10)
 
-1. Round 10: **yes, retrain** with the Round 10 labels once they are in (labels as on the rebuilt page below: creaky = creak, not creaky and low = not creak), same gate
+1. Round 10: **yes, retrain** with the Round 10 labels once they are in (the plan said mild + fry = creak, artifact = not creak; when the page was rebuilt on the Round 9 scale the rule became creaky = creak, not creaky and low = not creak, see below), same gate
    G1-G3 against Knarr r; a model that passes still needs a yes before it becomes the default.
 2. C1 counterfactual page: **the user never labelled it**; C1 is dropped (nothing lost).
 3. t (MIL pooling): **dropped**; code and numbers stay in this report.
@@ -1555,7 +1555,7 @@ How labels meet in recipe r (`K/knarr_train.py:408-411`; counts from `devchk.py`
   side (`knarr/r9/check.json`). Round 9 words were chosen near the boundary, so more flips are expected there.
 - **Export.** The sha256 of `runs/r_s1..3.pt` equals `source_checkpoints` in
   `knarr/weights/MANIFEST_knarr.json` (best steps 1000, 1000, 250), and `knarr_r.npz` matches its
-  `npz_sha256`. The the second GPU server install, where `ft_knarr.py` ran, could not be checked from here.
+  `npz_sha256`. The install on the second GPU server, where `ft_knarr.py` ran, could not be checked from here.
 - `knarr_train.py:86` and `:102` load the split manifest `S`; `load_human` never uses it. F4N2's own `load_human`
   uses it only to attach a fold number, so no filter was lost.
 - **Feature files.** For `.`, e, r3, r4, egg, r6, r9, r8: the index is contiguous and the file sizes equal

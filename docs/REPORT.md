@@ -1584,6 +1584,44 @@ How labels meet in recipe r (`K/knarr_train.py:408-411`; counts from `devchk.py`
    beside it. (Sections 1, 3, 5.)
 4. Only with a separate yes: relabel and fine-tune VX3 on the new creak steps. (Section 2.)
 
+### 13.11 Short recordings, corrected in Knarr 1.6.0 (2026-12-22)
+
+Knarr was trained and tested on 10 s clips. On shorter recordings every score rose: WavLM's features change when there is little speech around
+the word. The scoring network itself sees only 7 frames on each side, and zero padding does not help.
+
+**The change.** A signal under 10 s is extended cyclically to 10 s (its own end before it, its own beginning after it), encoded, and only the
+signal's own frames are returned. Each repeat is a whole number of 20 ms hops, so the frame times and the number of frames stay as they were. The
+padding between repeats is under 20 ms of zeros. The models are unchanged.
+
+**Test.** The 517 words of the evaluation sample and the test set (160 creaky, 357 modal), unweighted, each in its 10 s clip and in cuts of that
+clip. False alarms and recall are at 0.5. The limits were fixed before the test: for 2 s and 3 s cuts, false alarms within 0.03 and AUC within
+0.01 of the 10 s clip.
+
+| Recording | AUC 1.5.0 | AUC 1.6.0 | False alarms 1.5.0 | False alarms 1.6.0 | Recall 1.5.0 | Recall 1.6.0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 s clip | 0.879 | 0.879 | 0.101 | 0.101 | 0.644 | 0.644 |
+| 3 s, word in the middle | 0.869 | 0.876 | 0.193 | 0.095 | 0.762 | 0.656 |
+| 2 s, word in the middle | 0.867 | 0.878 | 0.275 | 0.095 | 0.819 | 0.644 |
+| 2 s, word at the start | 0.867 | 0.879 | 0.207 | 0.098 | 0.806 | 0.613 |
+| 2 s, word at the end | 0.858 | 0.870 | 0.252 | 0.087 | 0.775 | 0.644 |
+
+Both lengths pass. The 95 % intervals over 140 speakers for the change from the 10 s clip are −0.019 to +0.007 (2 s) and −0.023 to +0.010 (3 s)
+for false alarms, and −0.010 to +0.008 and −0.010 to +0.005 for AUC. The higher recall of 1.5.0 on short cuts came from the raised scores, not
+from better ranking. Single words still move: the mean absolute change from the 10 s clip is 0.04 in the middle of a 2 s cut and 0.06 at its
+edges (0.16 and 0.16–0.17 in 1.5.0).
+
+- **10 s or more:** the features are bit-identical to 1.5.0 (ten signals of 10 s and longer, some over the 30 s chunk length).
+- **Just under 10 s:** in 9.9 s cuts the two versions differ by 0.004 on average (largest 0.08). Both differ from the 10 s clip by 0.032 on
+  average, more than the 0.02 set in advance for this check, so that check fails for both versions; the cut itself moves scores that much.
+- **Very short:** signals of 25 ms to 0.5 s give finite scores; under 25 ms the answer is `INSUFFICIENT_SUPPORT`, as before. These lengths were
+  checked for errors only, not for accuracy.
+- **Other models:** the change applies to all of them. On 120 of the words in 2 s cuts, without the voicing check, the mean change from the 10 s
+  clip went from +0.12 to −0.03 for F4N2 and from +0.06 to −0.02 for Knarr v2.
+
+**What it means for users.** Scores of recordings under 10 s made with 1.5.0 or earlier are too high and should be computed again. A threshold
+chosen on such scores should be chosen again. If the same speaker's neighbouring speech is available, scoring the longer recording is better
+than repeating a short one.
+
 ## 14. Reproduction
 
 The analysis scripts (`lung2_data.py`, `lung2_words.py`, `lung2_fit.py`, `knarr_context_fit.py`, `lung3_tables.py`, `lung3_balance.py`,

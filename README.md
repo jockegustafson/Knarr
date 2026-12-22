@@ -24,6 +24,7 @@ ut.      6.340  6.680  0.29   ok
 
 Five of the 17 words of a 7-second Swedish recording: only the two phrase ends, *säger.* and *ut.*, show more than a trace of creak;
 every other word scores below 0.02. Both are borderline: the previous default, Knarr v2, scored them 0.59 and 0.71.
+(Scores from 1.5.0; as the recording is under 10 s, 1.6.0 gives somewhat different values.)
 
 The package contains two detectors:
 
@@ -74,6 +75,9 @@ for r in det.score_file("dialog.wav", words, channel=0):
 - **Whole files:** give all the words of a file in one call; the file is encoded once. A 10-minute file takes a few seconds on a GPU and a
   few minutes on a CPU (`device="cpu"`; `"mps"` on Apple silicon).
 - **Arrays:** `det.score(y, sr, words)` takes a NumPy array at any sample rate.
+- **Short recordings:** from 1.6.0 a recording under 10 s is repeated around itself to 10 s before it is encoded, because little speech around a
+  word raises its score. Scores of short recordings are lower than in 1.5.0; from 10 s nothing changes. `CreakDetector(min_context=0)` gives
+  the old scores ([docs/REPORT.md](docs/REPORT.md), section 13.11).
 - **Frame evidence for plotting:** `t, ev = det.evidence(y, sr)` (20 ms frames; uncalibrated, not a frame probability).
 
 ## Run it from the command line
@@ -248,6 +252,8 @@ tags as training labels used misaligned features and is void ([docs/REPORT.md](d
   in between (w, x, z, n; report sections 4 and 7) each added one of these. It replaced v2 after a 317-word random-word sample, the test
   set and the speaker-relative labels all came out in its favour (report section 11). The packaged model reproduces the training scorer
   (Pearson 0.999999, largest difference 0.006 on 198 development words). `tools/export_knarr_r.py` writes its weights.
+- Short recordings (1.6.0, 2026-12-22): recordings under 10 s are repeated around themselves to 10 s before WavLM. The models and their weights are
+  those of 1.5.0 ([docs/REPORT.md](docs/REPORT.md), section 13.11).
 - Weights: `knarr/weights/*.npz` with SHA-256 manifests checked at load time.
 
 Questions and bug reports: Joakim Gustafson, KTH Speech, Music and Hearing.

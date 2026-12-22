@@ -6,7 +6,7 @@ from importlib import resources
 import numpy as np
 import torch
 
-from .features import SR, InsufficientAudio, load_wavlm, to_16k, wavlm_l0_l3_features
+from .features import MIN_CONTEXT_S, SR, InsufficientAudio, load_wavlm, to_16k, wavlm_l0_l3_features
 from .gate import voiced_for_words
 from .model import INSUFFICIENT_SUPPORT, Net, frame_centres, frame_evidence, score_words
 
@@ -31,16 +31,18 @@ def _weights(model="f4n2"):
 
 class CreakDetector:
     """Creak word detector.
-    model: "knarr" (default) = Knarr v2, F4N2 trained further on its own data plus Swedish dialogue, with channel augmentation (2026-11-19; Swedish test set
-           AUC 0.881 vs 0.796 for gated F4N2, pool-weighted 0.881 vs 0.740; scores stable under mp3, phone band, noise and reverb);
+    model: "knarr" (default) = Knarr r, F4N2 trained further on its own data plus Swedish dialogue and labelling rounds (2026-12-02; Swedish test set
+           AUC 0.897); "knarr_v2" = the default of 1.2-1.4 (AUC 0.881);
            "knarr_e" = the first Knarr (2026-11-18, AUC 0.874); both meant to be used without the voicing gate;
            "f4n2" = Joakim Gustafson's release f4n2_v1.
     device: "cuda", "cuda:1", "mps" or "cpu" (CPU works, about 10x slower for WavLM).
     gate: True = the voicing gate (needs pyreaper; words with < 2 voiced frames get status INSUFFICIENT_SUPPORT); False = score every word.
-          Default: True for f4n2 (as released), False for knarr (as trained and tested)."""
+          Default: True for f4n2 (as released), False for knarr (as trained and tested).
+    min_context: signals shorter than this (10 s) are repeated around themselves to this length before WavLM, for every model; otherwise their
+          scores come out too high. 0 = off, the behaviour before 1.6.0."""
 
-    def __init__(self, device=None, gate=None, model="knarr"):
-        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu"); self.model = model
+    def __init__(self, device=None, gate=None, model="knarr", min_context=MIN_CONTEXT_S):
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu"); self.model = model; self.min_context = min_context
         self.gate = (model == "f4n2") if gate is None else gate
         W, self.manifest = _weights(model); self.nets = []
         for st, mu, sd in W:
@@ -59,7 +61,7 @@ class CreakDetector:
 
     def features(self, y, sr):
         """(y16, X): the conditioned 16 kHz signal and its (T, 2048) features; frame k is centred at 0.0125 + 0.02 k s"""
-        y16 = to_16k(y, sr); return y16, wavlm_l0_l3_features(y16, self.fe, self.wl, self.device)
+        y16 = to_16k(y, sr); return y16, wavlm_l0_l3_features(y16, self.fe, self.wl, self.device, self.min_context)
 
     # ---------------------------------------------------------------- scoring
     def score(self, y, sr, words, gate=None):

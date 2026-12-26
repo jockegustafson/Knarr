@@ -76,8 +76,11 @@ for r in det.score_file("dialog.wav", words, channel=0):
   few minutes on a CPU (`device="cpu"`; `"mps"` on Apple silicon).
 - **Arrays:** `det.score(y, sr, words)` takes a NumPy array at any sample rate.
 - **Short recordings:** from 1.6.0 a recording under 10 s is repeated around itself to 10 s before it is encoded, because little speech around a
-  word raises its score. Scores of short recordings are lower than in 1.5.0; from 10 s nothing changes. `CreakDetector(min_context=0)` gives
+  word raises its score. Scores of short recordings are lower than in 1.5.0; from 10 s nothing changes compared with 1.5.0. `CreakDetector(min_context=0)` gives
   the old scores ([docs/REPORT.md](docs/REPORT.md), section 13.11).
+- **Known problem, long recordings:** audio over 30 s is encoded in 30 s pieces that start every 28 s. If the last piece is under 10 s (recordings of
+  30–38 s, 58–66 s, 86–94 s and so on), its words score too high: the share at 0.6 or more is about 1.4–1.7 times what it should be. Until this is
+  corrected, score the last 30 s of such a recording separately and use those scores for the last words (section 14.1).
 - **Frame evidence for plotting:** `t, ev = det.evidence(y, sr)` (20 ms frames; uncalibrated, not a frame probability).
 
 ## Run it from the command line
@@ -157,7 +160,9 @@ other Swedish radio and podcast corpora, weighted back to the corpora; mean AUC 
 (0.92), radio and podcast speech harder (0.80–0.85). About 23 % of the words in these corpora are creaky; at 0.5 Knarr r marks 14 %
 (precision 0.66, recall 0.42), so 0.5 under-counts creak there. Knarr r against v2: +0.016 on the test set, +0.020 on the random words,
 0.807 against 0.792 on the speaker-relative labels. It gains on every set, but no single difference is outside its 95 % interval
-([docs/REPORT.md](docs/REPORT.md), section 11).
+([docs/REPORT.md](docs/REPORT.md), section 11). At 0.3 precision is 0.60 and recall 0.53, at 0.1 0.53 and 0.71. Knarr is probably less accurate for
+low voices (AUC 0.74 for clips with F0 under 120 Hz, 0.89 above; 85 and 232 words), and it has no human labels from children or old
+recordings. All known limitations are in section 14.
 
 **Robustness** (198 development words, each clip degraded eight ways: mp3 at 32 and 64 kbit/s, phone band with mu-law, 4 kHz low-pass,
 white noise at 20 and 10 dB, pink noise at 15 dB, reverb with RT60 0.5 s). Ranking hardly changes for either model, but Knarr e's scores

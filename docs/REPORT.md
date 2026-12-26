@@ -2,7 +2,8 @@
 
 Technical report, KTH Speech, Music and Hearing, 2026-11-22, section 7 added 2026-11-26, 7.1–7.3 the same day (Knarr 1.4.1); 7.4 and
 sections 8–10 added 2026-11-29 (`knarr --relative`); section 11 (the evaluation sample and Round 9 labelled, Knarr r, the default model
-of Knarr 1.5.0, and an erratum for the Buckeye bench) added 2026-12-02; sections 12 (the improvement round of 2026-12-10) and 13 (a code review of 2026-12-20) added 2026-12-22. Joakim Gustafson.
+of Knarr 1.5.0, and an erratum for the Buckeye bench) added 2026-12-02; sections 12 (the improvement round of 2026-12-10) and 13 (a code review of 2026-12-20) added 2026-12-22; section 14
+(two reviews: a known problem at the end of long recordings, the size of the uncertainty, limitations) added 2026-12-26. Joakim Gustafson.
 
 ## Abstract
 
@@ -525,9 +526,9 @@ labels are the most valuable data per word, with diminishing returns; labels aim
 
 ### 9.5 Co-learning with turn-taking and certainty models: stacking
 
-The lab has two other per-word models for the same speech: a voice activity projection model (Mimi-VAP fine-tuned on 3,445 h of dialogue
-turns; own-voice p_hold, p_yield, p_bc at each word end, and a cue classifier on the annotator's clip-end labels) and a word-certainty
-tagger (lexical, position, prosody and VAP features). Feeding one model's outputs into another, by speaker- or clip-grouped
+The lab has two other per-word models for the same speech: a voice activity projection model (Mimi-VAP fine-tuned on Swedish dialogue; own-voice p_hold, p_yield, p_bc at each word end, and a cue classifier on the annotator's clip-end labels) and a word-certainty
+tagger (lexical, position, prosody and VAP features). (Corrected 2026-12-26: earlier versions said the first was trained on 3,445 h. That is the running
+time of the corpora; 385 h of podcast, radio and studio dialogue were used, besides radio interviews and the face-to-face dialogues.) Feeding one model's outputs into another, by speaker- or clip-grouped
 cross-validation:
 
 | combination | without | with |
@@ -1610,6 +1611,7 @@ for false alarms, and −0.010 to +0.008 and −0.010 to +0.005 for AUC. The hig
 from better ranking. Single words still move: the mean absolute change from the 10 s clip is 0.04 in the middle of a 2 s cut and 0.06 at its
 edges (0.16 and 0.16–0.17 in 1.5.0).
 
+- **Not covered (added 2026-12-26):** a last piece under 10 s of a recording over 30 s, which still scores too high (section 14.1).
 - **10 s or more:** the features are bit-identical to 1.5.0 (ten signals of 10 s and longer, some over the 30 s chunk length).
 - **Just under 10 s:** in 9.9 s cuts the two versions differ by 0.004 on average (largest 0.08). Both differ from the 10 s clip by 0.032 on
   average, more than the 0.02 set in advance for this check, so that check fails for both versions; the cut itself moves scores that much.
@@ -1622,7 +1624,107 @@ edges (0.16 and 0.16–0.17 in 1.5.0).
 chosen on such scores should be chosen again. If the same speaker's neighbouring speech is available, scoring the longer recording is better
 than repeating a short one.
 
-## 14. Reproduction
+## 14. Reviews of 2026-12-22 and 2026-12-26
+
+Two read-only reviews of Knarr r, its training data and its evaluation. Nothing was retrained and the package is unchanged (1.6.0). Intervals are
+95 %, resampling speakers. "Macro" is the mean of the per-group AUCs, "pooled" one AUC over all words; Round 8 is the set of speaker-relative
+labels (section 8).
+
+### 14.1 Known problem: a short last piece of a long recording scores too high (open)
+
+Recordings over 30 s are encoded in 30 s pieces that start every 28 s. The last piece is whatever is left, between 2 and 30 s. The fix of 1.6.0
+(section 13.11) looks only at the length of the whole recording, so a short last piece is still encoded alone. This concerns recordings that are 2–10 s
+longer than a multiple of 28 s: 30–38 s, 58–66 s, 86–94 s and so on. Only the words in the last piece are affected.
+
+Measured on the stored scores of Knarr r for 75,849 recordings of 40 corpora (16.0 M words, noise-reduced audio). These are shares of words that
+score 0.6 or more, not errors against human labels:
+
+| Recordings | Last piece | Words in it | In the last piece | In the 10 s before | Ratio |
+| --- | --- | --- | --- | --- | --- |
+| short last piece | 2–5 s | 5,644 | 0.243 | 0.117 | 2.07 |
+| short last piece | 5–8 s | 11,260 | 0.214 | 0.127 | 1.70 |
+| short last piece | 8–10 s | 11,678 | 0.192 | 0.120 | 1.60 |
+| control: full length, the same last seconds | 22–24 s | 0.5–1.6 M | 0.132–0.136 | 0.135–0.138 | 0.96–1.01 |
+| control: recording ends early, long last piece | 12 s or more | 29–94 k | 0.154–0.174 | 0.132–0.141 | 1.16–1.23 |
+
+The end of a speaker's material is somewhat creakier in itself (second control, about 1.2), so the short piece adds a factor of about 1.4–1.7. It
+touched 28,582 words (0.18 %) in 2,022 recordings (2.7 %).
+
+**Until it is fixed:** for such a recording, cut the audio yourself so that the last piece is at least 10 s, or score its last 30 s separately
+and use those scores for the last words. The planned correction starts a short last piece earlier, 30 s before the end, rounded to a whole 20 ms hop. It
+is not implemented.
+
+### 14.2 How sure are the comparisons?
+
+- **r against F4N2** (evaluation sample, 317 words): macro +0.056 [+0.023, +0.084], pooled +0.048 [−0.006, +0.097].
+- **r against n is not established:** macro +0.007 [−0.006, +0.018], pooled +0.016 [0.000, +0.035]. Without the words whose recording also occurs in the
+  training data (225 words left), r has 0.792 pooled and 0.851 macro, and r against n is +0.016 [−0.001, +0.041]. That overlap (section 13.1) does not
+  change the ranking of the models.
+- **What the sample can show.** For two similar models the smallest detectable gain is about 0.017 unweighted and 0.025 pooled. All
+  recipes since Round 4 lie in one band, macro 0.839–0.849 and pooled 0.789–0.811. Rounds 3 and 4 together gave +0.018 macro.
+- **Correction (2026-12-26): "three seeds".** The three networks of a Knarr version start from three *different* F4N2 checkpoints; they are not three
+  repetitions of one training. Alone, r's three networks have pooled AUC 0.825, 0.761 and 0.792. The spread over starts is 0.012 macro and 0.027 pooled
+  (SD). How much a repeated training with another batch order differs has never been measured, so no small difference in this report has been tested
+  against it.
+
+### 14.3 Where Knarr r is wrong
+
+- **At 0.5 it misses more than it invents.** On the evaluation sample, precision / recall are 0.66 / 0.42 at 0.5, 0.60 / 0.53 at 0.3 and
+  0.53 / 0.71 at 0.1.
+- **Many misses are confident.** Of 56 errors at 0.5, 26 are words labelled creaky that score under 0.1. The share of words labelled creaky by score:
+  3 % under 0.005 (118 words), 18 % at 0.005–0.02, 24 % at 0.02–0.1, 38–41 % at 0.1–0.6 and 81 % above 0.6. A high score is reliable; a score of 0.05 is
+  not a clear no.
+- **Low voices are harder, probably.** In clips with a typical F0 under 120 Hz the AUC is 0.744 [0.652, 0.845] (85 words, 50 speakers), with false
+  alarms 0.136 and recall 0.46; at 120 Hz or more it is 0.894 (232 words). The difference excludes zero in the evaluation sample
+  [−0.253, −0.025] but not with the test set added (0.811 against 0.903, [−0.183, +0.002]). One possible cause is that the pseudo-labels are skewed: 61 % of
+  them are creaky under 120 Hz against 45 % above, while the human labels have 39 % and 40 %.
+- **Even a 10 s clip is slightly short.** Repeating 10 s clips to 30 s lowers false alarms from 0.10 to 0.05 and recall from 0.67 to 0.64
+  (250 words). The seams between the 30 s pieces do no harm (false alarms 0.06, recall 0.64, AUC 0.891).
+- **Scores of v2 and r should not be mixed.** Over 22.1 M words of 36 corpora the share at 0.5 or more fell from 17.6 % (v2) to 15.6 % (r), and 4.4 % of
+  the words changed side (714,023 down, 260,653 up). This is a change of model, not a measure of accuracy.
+
+### 14.4 Trait and state
+
+A word can be creaky because the speaker always creaks (trait) or because of something at that moment (state). The labels hold both. Within one
+speaker, Knarr n orders the words as well as the annotator's own second rating does (0.841 against 0.796, 293 repeated words). Pooled
+across speakers it is behind (0.746 against 0.833): it does not know each speaker's habit (section 8.4).
+
+Simple ways to add the habit did not help r: the speaker's F0 and similar −0.003 [−0.011, +0.003], creak in the surrounding 3 s +0.002 [−0.009,
++0.012]. So the absolute score is the right one for "is this word creaky?" and for comparing words of one speaker. Compare speakers with care, and
+use `--relative` for "more than usual for this speaker".
+
+### 14.5 Tested on the existing features
+
+- **Reading all 16 attention heads** instead of the present pooling: macro +0.027 [−0.004, +0.050] and unweighted +0.023 [+0.002, +0.049] on the
+  evaluation sample, but 0.757 against 0.807 on Round 8, −0.050 [−0.072, −0.028], and worse for 10 of 11 speakers. Not adopted.
+- **Averaging 12 or 33 networks:** no gain.
+- **The marked creaky stretches** are already learnt: AUC 0.862 for frames inside words (19 development words).
+- **A mean-teacher training** gave −0.012 on the Swedish test set. Not adopted.
+
+### 14.6 What more labels could give
+
+Besides F4N2's own labelled words, Knarr r is trained on 745 words labelled by ear (299 creaky) from 403 people. The labels themselves set a limit: hidden repeats got the
+same label in 16 of 22 cases, 0.73 [0.52, 0.87].
+
+- **Finishing Round 10** (section 12) is estimated to give +0.01 to +0.02 macro, at or under what the evaluation can show. Its kinds of words do
+  contradict Knarr often (0.40–0.56 of them, against 0.12 for other random words), but 59 % of the errors lie outside those kinds.
+- **New speakers** should matter more than more words from the same ones.
+- **A blind second labelling** of 52 creak-labelled words (the 26 that Knarr scores under 0.1, mixed with 26 that it scores 0.6 or more) would show how
+  many of the confident misses are label noise. It is proposed, not done.
+- **Swedish EGG recordings** would give a signal that does not depend on one person's ear.
+
+These are estimates and proposals, not results.
+
+### 14.7 Known limitations
+
+- One annotator, whose repeated labels agree in about three of four cases.
+- The last words of recordings 2–10 s longer than a multiple of 28 s score too high (14.1).
+- No calibrated threshold; at 0.5 creak is under-counted (14.3).
+- Probably less accurate for low voices.
+- No human creak labels from children, from old recordings or from several of the podcasts it has been used on. Its accuracy there is not known.
+- Differences under about 0.02 AUC between versions cannot be told from chance with the present test data.
+
+## 15. Reproduction
 
 The analysis scripts (`lung2_data.py`, `lung2_words.py`, `lung2_fit.py`, `knarr_context_fit.py`, `lung3_tables.py`, `lung3_balance.py`,
 `lung3_hmm.py`, `lung3_planner.py`, `creak_view_data.py round4`) are kept with the lab's non-public analysis code, as the corpora are not
@@ -1652,3 +1754,5 @@ in this repository writes `knarr_r.npz` and its manifest from the three checkpoi
 
 
 Sections 12–13, kept with the same non-public analysis code: the error profile `imp/prof_scores.py`, `imp/prof_acoustic.py`, `imp/prof_analyse.py`; the ablations s, t and u in `knarr_train.py` (phonation-preserving copies `imp/knarr_pp.py` via `imp/run_pp.sh`; training `imp/run_st.sh`, `imp/run_u.sh`; gates `imp/run_gate_st.sh`, `imp/run_gate_u.sh`); the Jev views `jevtiny_creak.py`, `toddler_creak.py` and `jev35_creak.py` with the MoE dispatch `mps_moe.py` (Jev 35B at Hugging Face revision `be16029396113b809b8ca5212b7851152f67fda4`; about 70 GB of unified memory); the mining pool `pool_build.py`, `pool_clips.py`, `mine_score.py`, `mine_acoustic.py`; Round 10 `r10_select.py`, `ctx_words.py`, `build_page.py`, `r10_items.py`, `mock_test.py`. The reviewers' check scripts of section 13 are in the lab's private tools repository.
+
+Section 14: the reviewers' check scripts are kept with the same non-public analysis code.
